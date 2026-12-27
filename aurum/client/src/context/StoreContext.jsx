@@ -1,5 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import api from '../api';
+import { shouldOpenWithFilm } from '../lib/film';
 import { parseImages } from '../lib/product';
 import { HOUSE_ROOM, readRoom } from '../lib/room';
 
@@ -16,6 +18,8 @@ export function StoreProvider({ children }) {
   const [saved, setSaved] = useState(readSaved);
   const [toast, setToast] = useState(null);
   const [bagOpen, setBagOpen] = useState(false);
+  const { pathname } = useLocation();
+  const [filmOpen, setFilmOpen] = useState(() => shouldOpenWithFilm(pathname));
 
   const load = useCallback(async () => {
     setStatus('loading');
@@ -47,7 +51,7 @@ export function StoreProvider({ children }) {
 
   const value = useMemo(() => ({
     products, brands, status, reload: load, rooms, roomOf, roomsReady: Object.keys(rooms).length > 0,
-    saved, toggleSaved, toast, setToast, notify, bagOpen, setBagOpen,
-  }), [products, brands, status, load, rooms, roomOf, saved, toggleSaved, toast, notify, bagOpen]);
+    saved, toggleSaved, toast, setToast, notify, bagOpen, setBagOpen, filmOpen, setFilmOpen,
+  }), [products, brands, status, load, rooms, roomOf, saved, toggleSaved, toast, notify, bagOpen, filmOpen]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

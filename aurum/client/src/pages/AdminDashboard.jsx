@@ -398,7 +398,7 @@ function ProductForm({ product, brands, onDone, toast }) {
               <div className="form-group"><label className="form-label">Stock</label><input className="form-input" type="number" min={0} value={form.stock} onChange={e => setF('stock', Number(e.target.value))} /></div>
             </div>
             <div className="form-group"><label className="form-label">Description</label><textarea className="textarea-input" value={form.description} onChange={e => setF('description', e.target.value)} style={{ minHeight: 80 }} /></div>
-            <div className="form-group"><label className="form-label">Scent Notes <span style={{ color: 'var(--gray)' }}>(comma separated)</span></label><input className="form-input" value={form.notes} onChange={e => setF('notes', e.target.value)} placeholder="Rose, Sandalwood, Musk" /></div>
+            <div className="form-group"><label className="form-label">Scent Notes <span style={{ color: 'var(--gray)' }}>(comma separated)</span></label><input className="form-input" value={form.notes} onChange={e => setF('notes', e.target.value)} placeholder="Rose, Sandalwood, Musk" /><p style={{ color: 'var(--gray)', fontSize: 13, marginTop: 6 }}>To place them yourself on the perfume page: Top: Apple, Bergamot; Heart: Jasmine; Base: Vanilla</p></div>
           </div>
 
           {/* Prices */}

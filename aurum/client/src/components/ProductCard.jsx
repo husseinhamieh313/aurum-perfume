@@ -21,7 +21,7 @@ export default function ProductCard({ product, tint = false, morphs = false }) {
     <article className="card" style={morphs ? { viewTransitionName: `card-${product.id}` } : undefined}
       onPointerEnter={tint ? e => e.pointerType === 'mouse' && wearRoom(roomOf(product.id)) : undefined}>
       <Link to={to} onClick={open} className="card-link">
-        <Bottle ref={photo} product={product} />
+        <Bottle studio ref={photo} product={product} />
         <h3>{product.name}</h3>
         <p className="card-house">{product.brand_name}</p>
         <p className="card-price">{soldOut ? 'Out of stock' : sizes.length ? `From ${money(sizes[0].price)}` : ''}</p>

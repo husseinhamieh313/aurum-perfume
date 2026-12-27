@@ -107,6 +107,16 @@ option { background: var(--color-gold-ink); }
 .bottle-name { position: absolute; inset: auto 0 0; padding: var(--space-xs) var(--space-sm); font-family: var(--font-display); font-size: clamp(1.75rem, 3vw, 2.75rem); line-height: 0.95; color: var(--color-gold); }
 a:hover > .bottle img { transform: scale(1.045); }
 
+/* The house studio: one lamp from the upper left, one floor, the perfume's own colour on the wall. */
+.bottle.is-standing { --floor: 15%; isolation: isolate; background:
+  radial-gradient(60% 9% at 50% calc(100% - var(--floor)), color-mix(in oklch, var(--tone), black 62%), transparent),
+  linear-gradient(transparent calc(100% - var(--floor) - 9%), color-mix(in oklch, var(--tone), black 45%) calc(100% - var(--floor) - 1%), color-mix(in oklch, var(--tone), var(--tone-glow) 16%) 100%),
+  radial-gradient(75% 60% at 34% 34%, color-mix(in oklch, var(--tone), var(--tone-glow) 58%), transparent),
+  color-mix(in oklch, var(--tone), black 22%); }
+.bottle.is-standing img { position: absolute; inset: 9% 9% var(--floor); width: 82%; height: calc(91% - var(--floor)); object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; }
+.bottle.is-standing .bottle-mirror { z-index: -1; transform: scaleY(-1); opacity: 0.34; mask-image: linear-gradient(transparent 78%, black); }
+a:hover > .bottle.is-standing img { transform: scale(1.05); } a:hover > .bottle.is-standing .bottle-mirror { transform: scale(1.05, -1.05); }
+
 /* Finder */
 .finder { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: var(--space-2xl); align-items: end; padding-block: var(--space-3xl); }
 .finder-ask { display: grid; gap: var(--space-xl); align-self: center; }
@@ -135,8 +145,11 @@ a:hover > .bottle img { transform: scale(1.045); }
 .shelf-head { flex: 0 0 clamp(16rem, 30vw, 30rem); display: grid; align-content: center; justify-items: start; gap: var(--space-xl); }
 .shelf-head h2 { font-size: var(--text-xl); }
 .shelf-item { flex: 0 0 clamp(14rem, 25vw, 24rem); scroll-snap-align: start; }
-.shelf-item:nth-child(odd) { padding-top: var(--space-2xl); }
 .shelf-item .bottle { aspect-ratio: 2 / 3; max-height: 66vh; width: 100%; margin-bottom: var(--space-md); }
+/* On the shelf the bottles share one floor instead of each having a frame. */
+.shelf-item .bottle.is-standing { --floor: 13%; overflow: visible; background: radial-gradient(46% 5% at 50% calc(100% - var(--floor)), var(--color-shade), transparent), radial-gradient(58% 46% at 50% 50%, color-mix(in oklch, var(--tone-glow), transparent 62%), transparent 70%); }
+.shelf-item .bottle.is-standing img { inset: 0 0 var(--floor); width: 100%; height: calc(100% - var(--floor)); }
+.shelf-item:has(.is-standing) { text-align: center; }
 .shelf-item p { color: var(--color-muted); font-size: var(--text-s); }
 @media (min-width: 860px) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
@@ -170,7 +183,7 @@ a:hover > .bottle img { transform: scale(1.045); }
 .house-count { grid-column: 2; } .house-meta { grid-area: 2 / 1; }
 .house-count { grid-row: 1; }
 .houses li p { max-width: 60ch; padding-bottom: var(--space-lg); color: var(--color-muted); }
-.houses-face { position: sticky; top: calc(var(--nav-h) + var(--space-lg)); align-self: start; aspect-ratio: 2 / 3; max-height: calc(100vh - var(--nav-h) - var(--space-2xl)); width: 100%; }
+.houses-face { position: sticky; top: calc(var(--nav-h) + var(--space-lg)); align-self: start; aspect-ratio: 4 / 5; max-height: calc(100vh - var(--nav-h) - var(--space-2xl)); width: 100%; }
 .houses-face .bottle { position: absolute; inset: 0; clip-path: inset(100% 0 0 0); z-index: 0; transition: clip-path 0s 700ms; }
 .houses-face .bottle.is-on { clip-path: inset(0); z-index: 1; transition: clip-path var(--dur-long) var(--ease-out); }
 
@@ -237,6 +250,47 @@ a:hover > .bottle img { transform: scale(1.045); }
 .next .bottle { position: absolute; inset: 0; z-index: -1; border-radius: 0; mask-image: linear-gradient(transparent, black 30%, black 60%, transparent); }
 .next .bottle img { object-position: 50% 45%; opacity: 0.75; }
 .next-name { font-family: var(--font-display); font-size: var(--text-hero); line-height: 0.95; letter-spacing: -0.03em; }
+
+/* The notes open around the bottle. What follows is the finished picture; the scroll plays it from the start. */
+.story { --h: min(70svh, 62rem, 46vw); position: relative; }
+.story-pin { position: relative; min-height: 100svh; display: grid; place-items: center; overflow: clip; padding: calc(var(--nav-h) + var(--space-md)) var(--gutter) var(--space-lg); }
+.story h2 { position: absolute; top: calc(var(--nav-h) + var(--space-md)); left: 0; right: 0; text-align: center; color: var(--color-gold); font-size: var(--text-m); }
+.story-stage { position: relative; isolation: isolate; height: var(--h); aspect-ratio: 4 / 5; grid-area: 1 / 1; margin-top: var(--space-xl); }
+.story-stage::before { content: ''; position: absolute; inset: -12% -45% -6%; z-index: -2; background: radial-gradient(closest-side, color-mix(in oklch, var(--glow), transparent 52%), transparent); }
+.story-bottle { position: absolute; inset: 0; }
+.story-bottle img, .story-shine { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.story-bottle .bottle-mirror { transform: scaleY(-1); transform-origin: 50% 100%; opacity: 0.28; mask-image: linear-gradient(transparent 82%, black); }
+.story-shine { mask-size: 100% 100%; background: linear-gradient(transparent 38%, var(--color-gold-lift) 50%, transparent 62%) 0 100% / 100% 300% no-repeat; mix-blend-mode: overlay; opacity: 0; }
+.ring { position: absolute; left: 50%; width: calc(var(--h) * var(--w)); height: calc(var(--h) * var(--w) * 0.2); translate: -50% -50%; overflow: visible; }
+.ring path { fill: none; stroke: var(--color-gold); stroke-width: 0.9; stroke-dasharray: 1; }
+.ring-back { z-index: -1; opacity: 0.45; }
+.ring-top { --w: 0.72; top: 20%; } .ring-heart { --w: 1; top: 52%; } .ring-base { --w: 1.24; top: 88%; }
+.story-tiers { grid-area: 1 / 1; position: relative; width: 100%; max-width: var(--page); height: var(--h); margin-top: var(--space-xl); pointer-events: none; }
+.tier { position: absolute; inset-inline: 0; translate: 0 -50%; display: grid; }
+.tier-top { top: 20%; } .tier-heart { top: 52%; } .tier-base { top: 88%; }
+.tier { --gap: calc(var(--h) * 0.66); }
+.tier ul { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--gap) * 2); align-items: center; }
+.tier-top { --gap: calc(var(--h) * 0.42); } .tier-heart { --gap: calc(var(--h) * 0.56); }
+.tier ul li { font-family: var(--font-display); font-size: clamp(1.6rem, 3.2vw, 3.9rem); line-height: 1.06; letter-spacing: -0.02em; }
+.tier .is-left { grid-column: 1; text-align: right; } .tier .is-right { grid-column: 2; }
+.tier .is-left:nth-child(1), .tier .is-right:nth-child(2) { grid-row: 1; } .tier li:nth-child(3), .tier li:nth-child(4) { grid-row: 2; } .tier li:nth-child(5), .tier li:nth-child(6) { grid-row: 3; }
+.tier-name { position: absolute; right: calc(50% + var(--gap)); bottom: calc(100% + var(--space-xs)); text-align: right; white-space: nowrap; font-size: var(--text-s); line-height: 1.4; } .tier-name b { font-weight: 500; color: var(--color-gold); } .tier-name span { color: var(--color-muted); margin-left: 0.35rem; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .story { height: calc(100svh + var(--tiers) * 75vh); view-timeline: --story block; }
+    .story-pin { position: sticky; top: 0; height: 100svh; }
+    .story-bottle { animation: story-near linear both; animation-timeline: --story; animation-range: entry 30% contain 100%; }
+    .story-shine { animation: story-shine linear both; animation-timeline: --story; animation-range: contain 0% contain 92%; }
+    .ring path { animation: story-ring linear both; animation-timeline: --story; animation-range: contain var(--from) contain var(--to); }
+    .tier-name, .tier ul li { animation: story-note linear both; animation-timeline: --story; animation-range: contain var(--from) contain var(--to); }
+    .tier .is-left { --out: 5rem; } .tier .is-right { --out: -5rem; } .tier-name { --out: 0rem; }
+    @keyframes story-near { from { scale: 0.86; } to { scale: 1.02; } }
+    @keyframes story-shine { from { opacity: 0.9; background-position: 0 0; } to { opacity: 0.9; background-position: 0 100%; } }
+    @keyframes story-ring { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes story-note { from { opacity: 0; transform: translateX(var(--out)) scale(0.82); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
+  }
+}
+.scent.is-solo { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } .scent.is-solo > div { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; } .scent.is-solo h2 { font-size: var(--text-xl); color: inherit; margin: 0; }
 
 /* Reviews */
 .reviews { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-2xl); padding-block: var(--space-3xl); }
@@ -312,11 +366,22 @@ a:hover > .bottle img { transform: scale(1.045); }
 @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) { .foot-mark { animation: gild linear both; animation-timeline: view(); } @keyframes gild { from { background-position: 30% 20%; } to { background-position: 60% 75%; } } } }
 .foot-legal { max-width: var(--page); margin: var(--space-md) auto 0; font-size: var(--text-s); color: var(--color-muted); }
 
+/* The opening film */
+.film { width: 100%; height: 100dvh; background: black; transition: opacity 900ms var(--ease-in-out); }
+.film video { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-in-out); }
+.film.is-leaving { opacity: 0; pointer-events: none; } .film.is-leaving video { transform: scale(1.06); }
+.film:focus { outline: none; }
+.film::backdrop { background: none; }
+.film-skip { position: absolute; right: var(--gutter); bottom: var(--space-xl); border-color: var(--color-rule); background: var(--color-shade); }
+:root[data-film] .hero * { animation-play-state: paused; }
+.foot nav button { padding-block: 0.35rem; } .foot nav button:hover { color: var(--color-gold); }
+
 /* Page changes */
 ::view-transition-group(*) { animation-duration: 620ms; animation-timing-function: var(--ease-in-out); }
 ::view-transition-old(root) { animation-duration: 260ms; } ::view-transition-new(root) { animation-duration: 520ms; }
 ::view-transition-old(bottle), ::view-transition-new(bottle) { height: 100%; width: 100%; object-fit: cover; }
 
+@media (min-width: 860px) and (max-width: 1280px) { .tier-name span { display: block; } }
 @media (max-width: 1100px) {
   .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .filters input, .filters .chips { grid-column: 1 / -1; } .filters .muted { text-align: left; }
   .finder { grid-template-columns: minmax(0, 1fr); }
@@ -334,6 +399,13 @@ a:hover > .bottle img { transform: scale(1.045); }
   .houses-face, .auth-face { display: none; } .review-list, .review-form { grid-column: 1; }
   .product-photo { min-height: 68svh; } .product-photo .bottle { mask-image: linear-gradient(black 72%, transparent); }
   .product-info { padding: 0 var(--gutter) var(--space-xl); max-width: none; } .shots { bottom: var(--space-xl); }
+  .story-pin { align-content: start; justify-items: center; }
+  .story h2 { position: static; } .story-stage, .story-tiers { grid-area: auto; }
+  .story { --h: 44svh; } .story-stage { margin-top: var(--space-md); }
+  .story-tiers { height: auto; display: grid; gap: var(--space-md); margin-top: calc(var(--space-2xl) * 0.8); }
+  .tier { position: static; translate: none; gap: 0.15rem; text-align: center; } .tier-name { position: static; translate: none; display: block; text-align: center; }
+  .tier ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.9rem; } .tier ul li { font-size: 1.6rem; line-height: 1.15; }
+  .scent.is-solo { grid-template-columns: minmax(0, 1fr); }
   .checkout aside { position: static; margin-top: var(--space-xl); }
   .foot-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .foot-line { grid-column: 1 / -1; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl) var(--space-md); }

@@ -1,0 +1,4 @@
+#!/bin/sh
+# sh encode.sh <frames dir> <width> <height> <out.mp4> : halves the frames, adds bloom, deepens the blacks, encodes.
+ffmpeg -v error -y -framerate 30 -i "$1/%04d.jpg" -filter_complex "[0]scale=$2:$3:flags=area,split[a][b];[b]curves=all='0/0 0.62/0 1/0.75',scale=iw/4:-2,gblur=sigma=7,scale=$2:$3[g];[a][g]blend=all_mode=screen,format=yuv444p,curves=all='0/0 0.09/0.035 0.5/0.5 1/1',format=yuv420p" \
+  -c:v libx264 -preset slow -crf 25 -profile:v high -movflags +faststart -an "$4"

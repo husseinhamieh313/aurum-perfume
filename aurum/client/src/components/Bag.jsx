@@ -44,7 +44,7 @@ export default function Bag() {
 export function BagLine({ item, onQty, onRemove }) {
   return (
     <li className="line">
-      <Bottle product={item} />
+      <Bottle studio product={item} />
       <div>
         <p className="line-name">{item.name}</p>
         <p className="muted">{item.brand_name}, {(item.sizeLabel || '').toLowerCase()}{!onQty && ` × ${item.qty}`}</p>

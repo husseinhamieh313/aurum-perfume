@@ -35,7 +35,7 @@ export default function Shelf() {
             <a key={p.id} className="shelf-item" href={`/perfume/${p.id}`} onFocus={e => e.currentTarget.matches(':focus-visible') && reveal(n + 1)}
               onPointerEnter={e => e.pointerType === 'mouse' && wearRoom(roomOf(p.id))}
               onClick={e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go(`/perfume/${p.id}`, e.currentTarget.querySelector('.bottle')); }}>
-              <Bottle product={p} />
+              <Bottle studio product={p} />
               <h3>{p.name}</h3>
               <p>{p.brand_name}{sizesOf(p)[0] && `, from ${money(sizesOf(p)[0].price)}`}</p>
             </a>

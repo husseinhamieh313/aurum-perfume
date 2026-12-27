@@ -11,7 +11,27 @@ export function sizesOf(p) {
   ].filter(s => s.price > 0);
 }
 
-export const notesOf = p => (p.notes || '').split(',').map(n => n.trim()).filter(Boolean);
+/* Notes are a comma list. The admin can also say which are which:
+   "Top: Apple, Bergamot; Heart: Jasmine; Base: Vanilla". */
+const LABEL = /^\s*(top|heart|base)(?:\s+notes?)?\s*:/i;
+export const notesOf = p => (p.notes || '').split(/[,;]/).map(n => n.replace(LABEL, '').trim()).filter(Boolean);
+
+/* How quickly a material leaves the skin, for lists that carry no labels. Anything not named here sits in the heart. */
+const TOP = /bergamot|lemon|orange(?! blossom)|mandarin|grapefruit|lime\b|citrus|neroli|apple|pear\b|lychee|rhubarb|pepper|lavender|mint|cardamom|anise|basil/i;
+const BASE = /oud|amber|ambrox|sandalwood|vetiver|cedar|wood|leather|musk|vanilla|patchouli|tonka|tobacco|benzoin|incense|frankincense|labdanum|moss/i;
+
+/* [['top', [...]], ['heart', [...]], ['base', [...]]], leaving out any tier with nothing in it. */
+export function pyramidOf(p) {
+  const tiers = { top: [], heart: [], base: [] };
+  const parts = (p.notes || '').split(';');
+  if (parts.some(x => LABEL.test(x))) {
+    let at = 'heart';
+    parts.forEach(x => { at = x.match(LABEL)?.[1].toLowerCase() || at; tiers[at].push(...notesOf({ notes: x })); });
+  } else {
+    notesOf(p).forEach(n => tiers[BASE.test(n) ? 'base' : TOP.test(n) ? 'top' : 'heart'].push(n));
+  }
+  return Object.entries(tiers).filter(([, list]) => list.length);
+}
 
 export const money = n => {
   const v = Number(n) || 0;

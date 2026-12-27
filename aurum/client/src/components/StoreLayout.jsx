@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 import { HOUSE_ROOM, wearRoom } from '../lib/room';
 import Bag from './Bag';
+import Film from './Film';
 import Icon from './Icon';
 
 const LINKS = [['/shop', 'Collection'], ['/brands', 'Houses'], ['/track', 'Track order'], ['/contact', 'Contact']];
@@ -57,11 +58,12 @@ function Nav() {
 }
 
 function Footer() {
+  const { setFilmOpen } = useStore();
   return (
     <footer className="foot">
       <div className="foot-cols">
         <p className="foot-line">Every bottle is authenticated and sourced directly from official distributors.</p>
-        <nav aria-label="Footer">{LINKS.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}</nav>
+        <nav aria-label="Footer">{LINKS.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}<button type="button" onClick={() => setFilmOpen(true)}>Watch the film</button></nav>
         <address>
           Sidon, Lebanon<br />
           <a href="tel:+96170000000">+961 70 000 000</a><br />
@@ -95,6 +97,7 @@ export default function StoreLayout() {
       <main id="main" tabIndex={-1}><Outlet /></main>
       <Footer />
       <Bag />
+      <Film />
       <Toast />
     </div>
   );

@@ -31,7 +31,7 @@ export default function Houses({ full = false }) {
         ))}
       </ul>
       <div className="houses-face" aria-hidden="true">
-        {list.map(b => { const f = faceOf(b); return f && <Bottle key={b.id} product={f} className={active === b.id ? 'is-on' : ''} />; })}
+        {list.map(b => { const f = faceOf(b); return f && <Bottle studio key={b.id} product={f} className={active === b.id ? 'is-on' : ''} />; })}
       </div>
     </section>
   );

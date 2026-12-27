@@ -64,7 +64,7 @@ export default function Finder() {
         {top.map(({ p, score }) => (
           <li key={p.id} style={{ viewTransitionName: `find-${p.id}` }}>
             <a href={`/perfume/${p.id}`} onClick={e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go(`/perfume/${p.id}`, e.currentTarget.querySelector('.bottle')); }}>
-              <Bottle product={p} />
+              <Bottle studio product={p} />
               <span className="finder-name">{p.name}</span>
               <span className="finder-score">{score}% match</span>
             </a>

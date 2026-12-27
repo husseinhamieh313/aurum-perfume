@@ -4,10 +4,12 @@ import Bottle from '../components/Bottle';
 import Reviews from '../components/Reviews';
 import SaveButton from '../components/SaveButton';
 import ScentBloom from '../components/ScentBloom';
+import ScentStory from '../components/ScentStory';
 import { useStore } from '../context/StoreContext';
 import { useGo } from '../lib/motion';
 import { CATEGORIES, hasProfile, money, notesOf, sizesOf } from '../lib/product';
 import { wearRoom } from '../lib/room';
+import { studioOf } from '../lib/studio';
 import useAddToBag from '../lib/useAddToBag';
 
 export default function ProductPage() {
@@ -32,6 +34,7 @@ function Product({ product }) {
   const file = useRef(null);
   const shots = [...product.images, ...mine];
   const notes = notesOf(product);
+  const story = notes.length > 0 && studioOf(product);
   const soldOut = product.stock <= 0;
   const who = CATEGORIES.find(([k]) => k === product.category)?.[1];
   const shelf = products.filter(p => p.images[0]);
@@ -72,9 +75,10 @@ function Product({ product }) {
         {!soldOut && <p className="muted">{product.stock <= 10 ? `Only ${product.stock} left` : `${product.stock} in stock`}</p>}
       </div>
     </article>
-    {(notes.length > 0 || hasProfile(product)) && (
-      <section className="scent wrap">
-        {notes.length > 0 && <div><h2>What you smell</h2><ul className="notes">{notes.map((n, i) => <li key={n} style={{ '--i': i }}>{n}</li>)}</ul></div>}
+    {story && <ScentStory product={product} />}
+    {((notes.length > 0 && !story) || hasProfile(product)) && (
+      <section className={`scent wrap ${story ? 'is-solo' : ''}`}>
+        {notes.length > 0 && !story && <div><h2>What you smell</h2><ul className="notes">{notes.map((n, i) => <li key={n} style={{ '--i': i }}>{n}</li>)}</ul></div>}
         {hasProfile(product) && <div><h2>When it shines</h2><ScentBloom profile={product.scent_profile} /></div>}
       </section>
     )}
