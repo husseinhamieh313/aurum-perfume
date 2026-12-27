@@ -1,0 +1,53 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import api from '../api';
+import { parseImages } from '../lib/product';
+import { HOUSE_ROOM, readRoom } from '../lib/room';
+
+const StoreContext = createContext(null);
+export const useStore = () => useContext(StoreContext);
+
+const readSaved = () => { try { return JSON.parse(localStorage.getItem('aurum_wishlist') || '[]'); } catch { return []; } };
+
+export function StoreProvider({ children }) {
+  const [products, setProducts] = useState([]);
+  const [brands, setBrands] = useState([]);
+  const [status, setStatus] = useState('loading');
+  const [rooms, setRooms] = useState({});
+  const [saved, setSaved] = useState(readSaved);
+  const [toast, setToast] = useState(null);
+  const [bagOpen, setBagOpen] = useState(false);
+
+  const load = useCallback(async () => {
+    setStatus('loading');
+    try {
+      const [p, b] = await Promise.all([api.get('/products'), api.get('/brands')]);
+      const list = p.data.map(x => ({ ...x, images: parseImages(x.images) }));
+      setProducts(list); setBrands(b.data); setStatus('ready');
+      const withPhoto = list.filter(x => x.images[0]);
+      const read = await Promise.all(withPhoto.map(x => readRoom(x.images[0])));
+      setRooms(Object.fromEntries(withPhoto.map((x, i) => [x.id, read[i]])));
+    } catch { setStatus('failed'); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    const sync = e => { if (e.key === 'aurum_wishlist') setSaved(readSaved()); };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, []);
+
+  const toggleSaved = useCallback(id => setSaved(list => {
+    const next = list.includes(id) ? list.filter(x => x !== id) : [...list, id];
+    localStorage.setItem('aurum_wishlist', JSON.stringify(next));
+    return next;
+  }), []);
+
+  const notify = useCallback((msg, type = 'info') => setToast({ msg, type, key: Date.now() }), []);
+  const roomOf = useCallback(id => rooms[id] || HOUSE_ROOM, [rooms]);
+
+  const value = useMemo(() => ({
+    products, brands, status, reload: load, rooms, roomOf, roomsReady: Object.keys(rooms).length > 0,
+    saved, toggleSaved, toast, setToast, notify, bagOpen, setBagOpen,
+  }), [products, brands, status, load, rooms, roomOf, saved, toggleSaved, toast, notify, bagOpen]);
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+}

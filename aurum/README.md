@@ -1,5 +1,5 @@
 # AURUM — Luxury Perfume Store
-### React + Node.js + MySQL
+### React (Vite) + Node.js + MySQL
 
 ---
 
@@ -16,6 +16,11 @@ aurum/
 └── client/               ← React app (frontend)
     ├── public/
     └── src/
+        ├── components/   ← hero (VapourStage is the smoke effect), finder, shelf, bag…
+        ├── pages/        ← one file per page
+        ├── lib/room.js   ← reads each bottle photo's colour for the page
+        ├── styles/       ← tokens.css holds every colour, font and duration
+        └── demo/         ← sample data for `npm run demo`
 ```
 
 ---
@@ -59,6 +64,11 @@ npm start
 
 React app runs on → **http://localhost:3001**
 
+**No database handy?** `npm run demo` opens the whole shop on sample data, with no server.
+Sign in there as `admin@aurum.com` with any password to see the admin.
+
+**Going live:** `npm run build` writes the site to `client/dist`. Set `VITE_API_URL` to your server's address on the host first.
+
 ---
 
 ## 🔐 Admin Login
@@ -76,7 +86,7 @@ React app runs on → **http://localhost:3001**
 
 | Feature           | Description                                 |
 |-------------------|---------------------------------------------|
-| 🏪 Store          | Hero, product grid, brand browser, contact  |
+| 🏪 Store          | Hero, scent finder, perfume pages, houses, contact |
 | 🛒 Cart           | Persistent cart with size selection         |
 | 💳 Checkout       | Full checkout → saved to DB as order        |
 | 🔐 Auth           | JWT login/register, admin-protected routes  |

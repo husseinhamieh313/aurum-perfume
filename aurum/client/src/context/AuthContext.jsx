@@ -23,7 +23,6 @@ export function AuthProvider({ children }) {
     localStorage.setItem('aurum_user', JSON.stringify(data.user));
     setUser(data.user);
     return data.user;
-    console.log("LOGIN RESPONSE:", data);
   };
 
   const register = async (name, email, password) => {
