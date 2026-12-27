@@ -34,7 +34,7 @@ router.post('/ask', adminMiddleware, async (req, res) => {
     const apiKey = config.GROQ_API_KEY;
     if (!apiKey) {
       return res.status(503).json({
-        error: 'AI assistant not configured. Open server/config.js and set GROQ_API_KEY. Get a free key at https://console.groq.com'
+        error: 'AI assistant not configured. Set GROQ_API_KEY in server/config.js, or in the environment variables on Vercel. Get a free key at https://console.groq.com'
       });
     }
 

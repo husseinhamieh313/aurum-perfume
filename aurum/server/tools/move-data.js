@@ -1,0 +1,102 @@
+/* Brings the shop's data from a phpMyAdmin export into the database named in config.js.
+     npm run move-data -- "C:\Users\you\Downloads\aurum_db.sql"
+   Add --replace to empty the new database first and start again. */
+const fs = require('fs');
+const path = require('path');
+const mysql = require('mysql2/promise');
+const bcrypt = require('bcryptjs');
+const sharp = require('sharp');
+const { options } = require('../db');
+const { readExport } = require('./sql-export');
+
+const TABLES = ['brands', 'users', 'products', 'orders', 'messages', 'settings', 'reviews', 'site_reviews']; // brands before products
+const PHOTO = /^data:image\/[\w.+-]+;base64,/i;
+const PHOTO_LIMIT = 800_000; // the same limit the admin's upload keeps to, in client/src/lib/photo.js
+
+async function shrink(photo) {
+  if (!PHOTO.test(photo) || photo.length <= PHOTO_LIMIT) return photo;
+  const original = Buffer.from(photo.slice(photo.indexOf(',') + 1), 'base64');
+  for (const size of [1600, 1200, 900, 600]) {
+    const small = await sharp(original).rotate().resize(size, size, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 86 }).toBuffer();
+    const url = 'data:image/webp;base64,' + small.toString('base64');
+    if (url.length <= PHOTO_LIMIT) return url;
+  }
+  throw new Error('a photo is too large, even after shrinking it');
+}
+
+async function prepare(table, row, brandIds, notes) {
+  for (const k of Object.keys(row)) if (/^0000-00-00/.test(row[k] ?? '')) row[k] = null;
+  if (table === 'users' && !/^\$2[aby]\$/.test(row.password)) row.password = await bcrypt.hash(row.password || '', 10);
+  if (table === 'products') {
+    if (row.brand_id && !brandIds.has(row.brand_id)) row.brand_id = null;
+    let images = [];
+    try { images = JSON.parse(row.images || '[]') || []; } catch { notes.push(`The photos of "${row.name}" were damaged in the export and were left out.`); }
+    row.images = JSON.stringify(await Promise.all(images.map(async p => {
+      const small = await shrink(p);
+      if (small !== p) notes.shrunk = (notes.shrunk || 0) + 1;
+      return small;
+    })));
+  }
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const replace = args.includes('--replace');
+  const file = args.find(a => !a.startsWith('--'));
+  if (!file) throw new Error('Say which export to read, such as: npm run move-data -- "C:\\Users\\you\\Downloads\\aurum_db.sql"');
+  if (!options.host) throw new Error('config.js has no DB_HOST yet. Copy it from the Connect window on tidbcloud.com.');
+
+  const found = readExport(fs.readFileSync(path.resolve(process.env.INIT_CWD || '.', file), 'utf8'));
+  if (!TABLES.some(t => found[t]?.length)) throw new Error('No shop data was found in that file. Export the aurum_db database from phpMyAdmin as SQL.');
+
+  const { database, ...server } = options;
+  const db = await mysql.createConnection({ ...server, multipleStatements: true });
+  try {
+    await db.query('CREATE DATABASE IF NOT EXISTS ??', [database]);
+    await db.query('USE ??', [database]);
+    await db.query(fs.readFileSync(path.join(__dirname, '../database/schema.sql'), 'utf8'));
+
+    if (!replace) {
+      for (const t of TABLES.filter(t => t !== 'settings')) {
+        const [[{ n }]] = await db.query('SELECT COUNT(*) AS n FROM ??', [t]);
+        if (n) throw new Error(`"${database}" already holds data (${n} in ${t}), so nothing was changed. To delete it and start again, add --replace.`);
+      }
+    }
+
+    const notes = [];
+    const brandIds = new Set((found.brands || []).map(b => b.id));
+    // All or nothing: if anything fails, the new database is left as it was.
+    await db.beginTransaction();
+    for (const t of [...TABLES].reverse()) if (t !== 'settings' || found.settings) await db.query('DELETE FROM ??', [t]);
+    for (const t of TABLES) {
+      const rows = found[t] || [];
+      if (!rows.length) continue;
+      const [known] = await db.query('SELECT COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?', [database, t]);
+      const columns = Object.keys(rows[0]).filter(c => known.some(k => k.c === c));
+      const unknown = Object.keys(rows[0]).filter(c => !columns.includes(c));
+      if (unknown.length) notes.push(`Not moved from ${t}, because the shop does not use it: ${unknown.join(', ')}.`);
+      for (let i = 0; i < rows.length;) {
+        const batch = [];
+        for (let size = 0; i < rows.length && batch.length < 100 && size < 1_000_000; i++) {
+          await prepare(t, rows[i], brandIds, notes);
+          const values = columns.map(c => rows[i][c] ?? null);
+          size += values.reduce((s, v) => s + (v?.length || 0), 0);
+          batch.push(values);
+        }
+        await db.query('INSERT INTO ?? (??) VALUES ?', [t, columns, batch]);
+      }
+      const [[{ n }]] = await db.query('SELECT COUNT(*) AS n FROM ??', [t]);
+      if (n !== rows.length) throw new Error(`${t}: ${rows.length} rows were read but ${n} arrived.`);
+      console.log(`  ${t}: ${n}`);
+    }
+    await db.commit();
+
+    const extra = Object.keys(found).filter(t => !TABLES.includes(t) && found[t].length);
+    if (extra.length) notes.push(`Tables the shop does not use were left behind: ${extra.join(', ')}.`);
+    if (notes.shrunk) notes.push(`${notes.shrunk} large photo(s) were made smaller so the site loads quickly.`);
+    notes.forEach(n => console.log(n));
+    console.log('All the data has been moved. Next, run "npm run admin" to set a strong admin password.');
+  } finally { await db.end().catch(() => {}); }
+}
+
+main().then(() => process.exit(0), err => { console.error(`Nothing was moved: ${err.message}`); process.exit(1); });

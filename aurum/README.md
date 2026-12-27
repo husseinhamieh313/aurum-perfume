@@ -1,5 +1,5 @@
 # AURUM — Luxury Perfume Store
-### React (Vite) + Node.js + MySQL
+### React (Vite) + Node.js + TiDB Cloud (MySQL)
 
 ---
 
@@ -7,13 +7,15 @@
 
 ```
 aurum/
-├── database.sql          ← Import this into phpMyAdmin (XAMPP)
 ├── server/               ← Node.js Express API (backend)
 │   ├── index.js
 │   ├── db.js
+│   ├── database/schema.sql ← the shop's tables
+│   ├── tools/            ← moving data in, setting the admin password
 │   ├── middleware/
 │   └── routes/
 └── client/               ← React app (frontend)
+    ├── api/              ← runs the server on Vercel, at /api
     ├── public/
     └── src/
         ├── components/   ← hero (VapourStage is the smoke effect), finder, shelf, bag…
@@ -25,12 +27,25 @@ aurum/
 
 ---
 
-## 🗄️ Step 1 — Database (XAMPP)
+## 🗄️ Step 1 — Database (TiDB Cloud, free)
 
-1. Open **XAMPP** → Start **Apache** and **MySQL**
-2. Open **phpMyAdmin** → `http://localhost/phpmyadmin`
-3. Click **Import** → Choose `database.sql` → Click **Go**
-4. Database `aurum_db` will be created with all tables and data ✅
+1. Sign in at https://tidbcloud.com (a GitHub or Google account works) and create a **Starter** cluster. For the region pick **AWS, N. Virginia (us-east-1)**, which is next to Vercel's default.
+2. Press **Connect**, then **Generate Password**, and keep that window open.
+3. In `server`, copy `config.example.js` to `config.js` and fill in the host, user and password from that window. `config.js` is never uploaded to GitHub.
+4. In phpMyAdmin, open `aurum_db`, choose **Export**, and save it as SQL.
+5. Bring the data over and choose an admin password:
+
+```bash
+cd server
+npm install
+npm run move-data -- "C:\Users\you\Downloads\aurum_db.sql"
+npm run admin
+```
+
+Do not import the phpMyAdmin file on tidbcloud.com. TiDB cannot run the way phpMyAdmin writes its tables; `move-data` makes them itself.
+Delete the export when you are done, since it holds customer details, and never commit it.
+
+To look at the data, use the SQL editor on tidbcloud.com, MySQL Workbench or DBeaver.
 
 ---
 
@@ -38,17 +53,10 @@ aurum/
 
 ```bash
 cd server
-npm install
 node index.js
 ```
 
 Server runs on → **http://localhost:5555**
-
-> **Default DB credentials** (edit `server/db.js` if needed):
-> - Host: `localhost`
-> - User: `root`
-> - Password: *(empty)*
-> - Database: `aurum_db`
 
 ---
 
@@ -67,18 +75,28 @@ React app runs on → **http://localhost:3001**
 **No database handy?** `npm run demo` opens the whole shop on sample data, with no server.
 Sign in there as `admin@aurum.com` with any password to see the admin.
 
-**Going live:** `npm run build` writes the site to `client/dist`. Set `VITE_API_URL` to your server's address on the host first.
+---
+
+## 🌍 Going live (Vercel)
+
+One Vercel project runs both the website and the server. Its **Root Directory** is `aurum/client`, with "Include source files outside of the Root Directory" left on.
+Under **Settings → Environment Variables**, add:
+
+| Name | Value |
+|------|-------|
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME` | the same as in `config.js` |
+| `JWT_SECRET` | a long random string, different from the one on your computer |
+| `GROQ_API_KEY` | optional, for the admin's AI assistant |
+
+Remove `VITE_API_URL` if it is there, then redeploy. `https://your-shop/api/health` should answer `ok`.
+If you connect TiDB through Vercel's marketplace, the `TIDB_*` settings it adds work in place of `DB_*`.
 
 ---
 
-## 🔐 Admin Login
-
-| Email             | Password  |
-|-------------------|-----------|
-| admin@aurum.com   | admin123  |
+## 🔐 Admin
 
 - Store: `http://localhost:3001`
-- Admin: `http://localhost:3001/admin`
+- Admin: `http://localhost:3001/admin`, with the email and password you set with `npm run admin`
 
 ---
 
@@ -98,6 +116,6 @@ Sign in there as `admin@aurum.com` with any password to see the admin.
 
 ## 🛠️ Requirements
 
-- Node.js v18+
-- XAMPP (Apache + MySQL)
+- Node.js v20.19+
+- A free TiDB Cloud cluster
 - npm

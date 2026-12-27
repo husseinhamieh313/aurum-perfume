@@ -4,15 +4,12 @@
 // 3. NEVER commit config.js to GitHub — it's in .gitignore
 
 module.exports = {
-  // Database (XAMPP defaults)
-  DB_HOST: 'localhost',
-  DB_USER: 'root',
-  DB_PASS: '',         // your MySQL password if set
+  // Database. Copy these from the "Connect" window of your cluster on tidbcloud.com
+  DB_HOST: '',         // e.g. 'gateway01.us-east-1.prod.aws.tidbcloud.com'
+  DB_PORT: 4000,
+  DB_USER: '',         // e.g. 'abc123.root'
+  DB_PASS: '',
   DB_NAME: 'aurum_db',
-
-  // Only for a hosted database: its port, and 'true' if it asks for SSL
-  // DB_PORT: 3306,
-  // DB_SSL: 'true',
 
   // The shop's web address once it is online. Browsers are refused from any other address.
   SHOP_URL: '',        // e.g. 'https://aurum-perfume.vercel.app'

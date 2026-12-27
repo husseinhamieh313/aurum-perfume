@@ -48,7 +48,7 @@ router.get('/:id/images/:tag', async (req, res) => {
     const [rows] = await db.query('SELECT images FROM products WHERE id = ?', [req.params.id]);
     const photo = parseImages(rows[0]?.images).find(s => DATA_URL.test(s) && tag(s) === req.params.tag);
     if (!photo) return res.status(404).json({ error: 'Photo not found' });
-    res.set({ 'Content-Type': photo.match(DATA_URL)[1].toLowerCase(), 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' });
+    res.set({ 'Content-Type': photo.match(DATA_URL)[1].toLowerCase(), 'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable', 'X-Content-Type-Options': 'nosniff' });
     res.end(Buffer.from(photo.slice(photo.indexOf(',') + 1), 'base64'));
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
@@ -61,7 +61,7 @@ router.get('/', async (req, res) => {
     if (category) { q += ' AND p.category = ?'; params.push(category); }
     if (brand_id) { q += ' AND p.brand_id = ?'; params.push(brand_id); }
     if (search) { q += ' AND (p.name LIKE ? OR p.description LIKE ? OR p.notes LIKE ?)'; const s = `%${search}%`; params.push(s, s, s); }
-    q += ' ORDER BY p.created DESC';
+    q += ' ORDER BY p.created DESC, p.id';
     const [rows] = await db.query(q, params);
     res.json(rows.map(present));
   } catch (err) { res.status(500).json({ error: err.message }); }

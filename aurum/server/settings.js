@@ -11,6 +11,14 @@ const defaults = {
 const settings = { ...defaults, ...file };
 for (const key of Object.keys(defaults)) if (process.env[key]) settings[key] = process.env[key];
 
+// TiDB Cloud can add its own settings to a Vercel project, under these names.
+if (process.env.TIDB_HOST && !process.env.DB_HOST) {
+  const { TIDB_HOST, TIDB_PORT, TIDB_USER, TIDB_PASSWORD, TIDB_DATABASE } = process.env;
+  Object.assign(settings, { DB_HOST: TIDB_HOST, DB_PORT: TIDB_PORT || 4000, DB_USER: TIDB_USER, DB_PASS: TIDB_PASSWORD, DB_NAME: process.env.DB_NAME || TIDB_DATABASE });
+}
+// TiDB Cloud refuses connections that are not encrypted.
+if (/\.tidbcloud\.com$/i.test(settings.DB_HOST)) settings.DB_SSL = 'true';
+
 if (!settings.JWT_SECRET) throw new Error('Set JWT_SECRET to a long random string, in config.js or as an environment variable.');
 if (settings.JWT_SECRET === 'change_this_to_a_random_secret') console.warn('JWT_SECRET is still the example value. Change it before the shop goes online, or anyone can sign in as admin.');
 

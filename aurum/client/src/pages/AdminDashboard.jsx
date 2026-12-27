@@ -358,9 +358,9 @@ function ProductForm({ product, brands, onDone, toast }) {
 
   const handleGalleryUpload = e => {
     const files = Array.from(e.target.files);
-    Promise.all(files.map(readPhoto)).then(results => {
-      setForm(f => ({ ...f, images: [...f.images, ...results].slice(0, 5) }));
-    });
+    Promise.all(files.map(readPhoto))
+      .then(results => setForm(f => ({ ...f, images: [...f.images, ...results].slice(0, 5) })))
+      .catch(err => toast(err.message, 'error'));
     e.target.value = '';
   };
 

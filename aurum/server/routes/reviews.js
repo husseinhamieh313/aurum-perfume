@@ -2,36 +2,6 @@ const router = require('express').Router();
 const db = require('../db');
 const { adminMiddleware } = require('../middleware/auth');
 
-// Self-healing: create table without FK constraint so it never fails on limited DB users
-async function ensureTable() {
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS reviews (
-      id          INT AUTO_INCREMENT PRIMARY KEY,
-      product_id  INT NOT NULL,
-      user_id     INT,
-      name        VARCHAR(120) NOT NULL,
-      email       VARCHAR(180),
-      rating      TINYINT NOT NULL,
-      title       VARCHAR(180),
-      body        TEXT,
-      is_approved TINYINT(1) DEFAULT 1,
-      created     DATETIME DEFAULT CURRENT_TIMESTAMP,
-      INDEX idx_product (product_id)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-  `);
-}
-
-// Run immediately and cache the promise
-const tableReady = ensureTable().catch(err => {
-  console.error('[reviews] Table init error:', err.message);
-});
-
-// Wait for table before every request
-router.use(async (req, res, next) => {
-  try { await tableReady; next(); }
-  catch (err) { res.status(500).json({ error: 'Reviews unavailable: ' + err.message }); }
-});
-
 // GET reviews for a product (public)
 router.get('/product/:productId', async (req, res) => {
   try {
