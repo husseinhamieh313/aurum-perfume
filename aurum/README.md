@@ -29,6 +29,8 @@ aurum/
 
 ## 🗄️ Step 1 — Database (TiDB Cloud, free)
 
+**Starting fresh on Windows?** Run `npm install` in `server`, copy `config.example.js` to `config.js`, create the cluster in step 1, then double-click `Connect TiDB.cmd` in this folder. It does the rest.
+
 1. Sign in at https://tidbcloud.com (a GitHub or Google account works) and create a **Starter** cluster. For the region pick **AWS, N. Virginia (us-east-1)**, which is next to Vercel's default.
 2. Press **Connect**, then **Generate Password**, and keep that window open.
 3. In `server`, copy `config.example.js` to `config.js` and fill in the host, user and password from that window. `config.js` is never uploaded to GitHub.
