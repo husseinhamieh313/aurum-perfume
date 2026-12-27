@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const config = require('../config');
+const config = require('../settings');
 const SECRET = config.JWT_SECRET;
 
 function authMiddleware(req, res, next) {

@@ -90,16 +90,20 @@ export default function VapourStage({ slide, className = '' }) {
     const textures = new Map();
     const st = {
       from: none, to: none, start: 0, busy: false, next: null, raf: 0, seen: true, asked: null,
-      ptr: [0.5, 0.5], want: [0.5, 0.5], force: 0, forceWant: 0, clock: 0, last: 0,
+      ptr: [0.5, 0.5], want: [0.5, 0.5], force: 0, forceWant: 0, clock: 0, last: 0, scale: 1, slow: 0,
     };
+    const covered = () => document.documentElement.dataset.film === 'on';
 
     const size = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * st.scale;
       const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
     };
     const draw = now => {
       const dt = Math.min(0.05, (now - st.last) / 1000); st.last = now; st.clock += dt;
+      // Smoke is soft, so a device that cannot keep up gets fewer pixels rather than fewer frames.
+      st.slow = Math.max(0, st.slow + (dt > 0.036 ? 1 : -1));
+      if (st.slow > 30 && st.scale > 0.6) { st.scale *= 0.75; st.slow = 0; }
       let p = st.busy ? Math.min(1, (now - st.start) / 2100) : 1;
       if (prefersStill()) p = 1;
       if (st.busy && p >= 1) { st.busy = false; if (st.next) { const n = st.next; st.next = null; begin(n); p = 0; } }
@@ -119,7 +123,7 @@ export default function VapourStage({ slide, className = '' }) {
       gl.uniform3f(u.uDB, ...st.to.room.deepRgb); gl.uniform3f(u.uGB, ...st.to.room.glowRgb);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
-    const loop = now => { st.raf = 0; if (!st.to.room) return; draw(now); if (st.seen && !document.hidden && !prefersStill()) st.raf = requestAnimationFrame(loop); };
+    const loop = now => { st.raf = 0; if (!st.to.room) return; draw(now); if (st.seen && !document.hidden && !covered() && !prefersStill()) st.raf = requestAnimationFrame(loop); };
     const wake = () => { if (!st.raf) { st.last = performance.now(); st.raf = requestAnimationFrame(loop); } };
     const begin = to => { st.from = st.to; st.to = to; st.start = performance.now(); st.busy = true; wake(); };
 
@@ -140,6 +144,8 @@ export default function VapourStage({ slide, className = '' }) {
     const io = new IntersectionObserver(([e]) => { st.seen = e.isIntersecting; if (st.seen) wake(); });
     io.observe(canvas);
     const ro = new ResizeObserver(wake); ro.observe(canvas);
+    const film = new MutationObserver(() => { if (!covered()) wake(); });
+    film.observe(document.documentElement, { attributeFilter: ['data-film'] });
     const move = e => {
       const b = canvas.getBoundingClientRect();
       st.want = [(e.clientX - b.left) / b.width, 1 - (e.clientY - b.top) / b.height]; st.forceWant = e.pointerType === 'mouse' ? 1 : 0;
@@ -150,7 +156,7 @@ export default function VapourStage({ slide, className = '' }) {
     canvas.addEventListener('webglcontextlost', lost);
     return () => {
       cancelAnimationFrame(st.raf); st.seen = false; st.raf = -1; stage.current = null;
-      io.disconnect(); ro.disconnect();
+      io.disconnect(); ro.disconnect(); film.disconnect();
       window.removeEventListener('pointermove', move);
       document.removeEventListener('visibilitychange', wake);
       canvas.removeEventListener('webglcontextlost', lost);

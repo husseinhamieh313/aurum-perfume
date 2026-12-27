@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useState, useEffect } from 'react';
 import api from '../api';
+import { sizesOf } from '../lib/product';
 
 const AuthContext = createContext(null);
 
@@ -9,12 +10,12 @@ export function AuthProvider({ children }) {
     return u ? JSON.parse(u) : null;
   });
   const [cart, setCart] = useState(() => {
-    const c = localStorage.getItem('aurum_cart');
-    return c ? JSON.parse(c) : [];
+    // Bags saved before photos were left out can be several megabytes; drop the photos from those too.
+    try { return JSON.parse(localStorage.getItem('aurum_cart') || '[]').map(({ images, ...item }) => item); } catch { return []; }
   });
 
   useEffect(() => {
-    localStorage.setItem('aurum_cart', JSON.stringify(cart));
+    try { localStorage.setItem('aurum_cart', JSON.stringify(cart)); } catch { /* storage is full or blocked: the bag lasts until the tab closes */ }
   }, [cart]);
 
   const login = async (email, password) => {
@@ -41,15 +42,11 @@ export function AuthProvider({ children }) {
   };
 
   const addToCart = (product, sizeKey, sizeLabel, price) => {
-    // Always normalise images to a plain array so localStorage round-trip is safe
-    const images = Array.isArray(product.images)
-      ? product.images
-      : (typeof product.images === 'string' ? JSON.parse(product.images || '[]') : []);
     setCart(prev => {
       const key = `${product.id}-${sizeKey}`;
       const existing = prev.find(i => i.key === key);
       if (existing) return prev.map(i => i.key === key ? { ...i, qty: i.qty + 1 } : i);
-      return [...prev, { key, id: product.id, name: product.name, brand_name: product.brand_name, sizeKey, sizeLabel, price, qty: 1, images }];
+      return [...prev, { key, id: product.id, name: product.name, brand_name: product.brand_name, sizeKey, sizeLabel, price, qty: 1 }];
     });
   };
 
@@ -59,11 +56,22 @@ export function AuthProvider({ children }) {
     setCart(prev => prev.map(i => i.key === key ? { ...i, qty } : i));
   };
   const clearCart = () => setCart([]);
+  /* Prices in a saved bag can be days old. Bring them in line with the shop. */
+  const syncCart = useCallback(products => setCart(prev => {
+    let changed = false;
+    const next = prev.map(i => {
+      const size = sizesOf(products.find(p => p.id === i.id) || {}).find(s => s.key === i.sizeKey);
+      if (!size || size.price === i.price) return i;
+      changed = true;
+      return { ...i, price: size.price };
+    });
+    return changed ? next : prev;
+  }), []);
   const cartTotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
   const cartCount = cart.reduce((s, i) => s + i.qty, 0);
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout, cart, addToCart, removeFromCart, updateQty, clearCart, cartTotal, cartCount }}>
+    <AuthContext.Provider value={{ user, login, register, logout, cart, addToCart, removeFromCart, updateQty, clearCart, syncCart, cartTotal, cartCount }}>
       {children}
     </AuthContext.Provider>
   );

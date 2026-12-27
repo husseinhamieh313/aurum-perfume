@@ -30,7 +30,19 @@ function oklchToRgb(L, C, h) {
   ].map(toGamma);
 }
 
+/* Colours already read are kept between visits, so a returning visitor does not download every photograph again
+   just to learn its colour. A changed photograph has a new address and is read afresh. */
+const KEPT = 'aurum_rooms_1';
 const cache = new Map();
+try { for (const [src, room] of Object.entries(JSON.parse(localStorage.getItem(KEPT) || '{}'))) cache.set(src, Promise.resolve(room)); } catch { /* read them again */ }
+
+/* Reads a list of photographs and remembers exactly those. */
+export async function readRooms(list) {
+  const rooms = await Promise.all(list.map(readRoom));
+  const keep = Object.fromEntries(list.map((src, i) => [src, rooms[i]]).filter(([src, room]) => room !== HOUSE_ROOM && !src.startsWith('data:')));
+  try { localStorage.setItem(KEPT, JSON.stringify(keep)); } catch { /* storage is full or off */ }
+  return rooms;
+}
 
 export function readRoom(src) {
   if (!src) return Promise.resolve(HOUSE_ROOM);

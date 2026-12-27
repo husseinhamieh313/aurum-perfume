@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import api from '../api';
 import Field from '../components/Field';
+import { EMAIL, PHONE, phoneLink } from '../lib/shop';
 
 const BLANK = { name: '', email: '', subject: '', message: '' };
 
@@ -13,7 +14,7 @@ export default function ContactPage() {
     if (!form.name || !form.email || !form.message) { setState('Add your name, email and message first.'); return; }
     setState('sending');
     try { await api.post('/messages', form); setForm(BLANK); setState('sent'); }
-    catch { setState('Your message was not sent. Try again, or call us.'); }
+    catch { setState(`Your message was not sent. Try again, or write to ${EMAIL}.`); }
   };
   return (
     <div className="page wrap split">
@@ -21,8 +22,8 @@ export default function ContactPage() {
         <h1>Ask us anything</h1>
         <p className="lead">We reply within 24 hours.</p>
         <address>
-          <a href="tel:+96170000000">+961 70 000 000</a>
-          <a href="mailto:hello@aurum.com">hello@aurum.com</a>
+          {PHONE && <a href={phoneLink}>{PHONE}</a>}
+          <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
           <span>Sidon, Lebanon</span>
           <span>Monday to Saturday, 10am to 8pm</span>
         </address>

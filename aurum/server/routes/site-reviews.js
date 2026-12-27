@@ -27,7 +27,7 @@ router.use(async (req, res, next) => {
 // GET approved (public)
 router.get('/', async (req, res) => {
   try {
-    const [rows] = await db.query('SELECT * FROM site_reviews WHERE is_approved = 1 ORDER BY created DESC');
+    const [rows] = await db.query('SELECT id, name, rating, title, body, created FROM site_reviews WHERE is_approved = 1 ORDER BY created DESC');
     const count = rows.length;
     const avg = count ? rows.reduce((s, r) => s + Number(r.rating), 0) / count : 0;
     res.json({ reviews: rows, avg: parseFloat(avg.toFixed(1)), count });

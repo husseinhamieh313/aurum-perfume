@@ -1,6 +1,6 @@
 const router = require('express').Router();
 const db = require('../db');
-const config = require('../config');
+const config = require('../settings');
 const { adminMiddleware } = require('../middleware/auth');
 
 async function buildStoreContext() {

@@ -6,6 +6,7 @@ import { HOUSE_ROOM, wearRoom } from '../lib/room';
 import Bag from './Bag';
 import Film from './Film';
 import Icon from './Icon';
+import { EMAIL, PHONE, phoneLink } from '../lib/shop';
 
 const LINKS = [['/shop', 'Collection'], ['/brands', 'Houses'], ['/track', 'Track order'], ['/contact', 'Contact']];
 
@@ -66,8 +67,8 @@ function Footer() {
         <nav aria-label="Footer">{LINKS.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}<button type="button" onClick={() => setFilmOpen(true)}>Watch the film</button></nav>
         <address>
           Sidon, Lebanon<br />
-          <a href="tel:+96170000000">+961 70 000 000</a><br />
-          <a href="mailto:hello@aurum.com">hello@aurum.com</a><br />
+          {PHONE && <><a href={phoneLink}>{PHONE}</a><br /></>}
+          <a href={`mailto:${EMAIL}`}>{EMAIL}</a><br />
           Monday to Saturday, 10am to 8pm
         </address>
       </div>

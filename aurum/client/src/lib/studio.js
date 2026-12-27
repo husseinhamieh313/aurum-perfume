@@ -7,7 +7,7 @@ const SET = {
   'miss-dior': [5, 0.05, 0.07], naxos: [72, 0.08, 0.125], valaya: [110, 0.018, 0.028],
 };
 /* Other ways a perfume's name may be written, in lower case without accents or punctuation. */
-const ALSO = { 'homme intense': 'dior-homme-intense', 'poison girl': 'hypnotic-poison' };
+const ALSO = { 'homme intense': 'dior-homme-intense' };
 const plain = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 /* { src, deep, glow } or null. */

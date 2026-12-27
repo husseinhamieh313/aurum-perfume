@@ -1,9 +1,10 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import api from '../api';
-import { shouldOpenWithFilm } from '../lib/film';
+import { useAuth } from './AuthContext';
+import { expectFilm, filmLoaded, shouldOpenWithFilm } from '../lib/film';
 import { parseImages } from '../lib/product';
-import { HOUSE_ROOM, readRoom } from '../lib/room';
+import { HOUSE_ROOM, readRooms } from '../lib/room';
 
 const StoreContext = createContext(null);
 export const useStore = () => useContext(StoreContext);
@@ -19,19 +20,22 @@ export function StoreProvider({ children }) {
   const [toast, setToast] = useState(null);
   const [bagOpen, setBagOpen] = useState(false);
   const { pathname } = useLocation();
-  const [filmOpen, setFilmOpen] = useState(() => shouldOpenWithFilm(pathname));
+  const [filmOpen, setFilmOpen] = useState(() => { const open = shouldOpenWithFilm(pathname); if (open) expectFilm(); return open; });
+
+  const { syncCart } = useAuth();
 
   const load = useCallback(async () => {
     setStatus('loading');
     try {
       const [p, b] = await Promise.all([api.get('/products'), api.get('/brands')]);
       const list = p.data.map(x => ({ ...x, images: parseImages(x.images) }));
-      setProducts(list); setBrands(b.data); setStatus('ready');
+      setProducts(list); syncCart(list); setBrands(b.data); setStatus('ready');
       const withPhoto = list.filter(x => x.images[0]);
-      const read = await Promise.all(withPhoto.map(x => readRoom(x.images[0])));
+      await filmLoaded();
+      const read = await readRooms(withPhoto.map(x => x.images[0]));
       setRooms(Object.fromEntries(withPhoto.map((x, i) => [x.id, read[i]])));
     } catch { setStatus('failed'); }
-  }, []);
+  }, [syncCart]);
   useEffect(() => { load(); }, [load]);
 
   useEffect(() => {

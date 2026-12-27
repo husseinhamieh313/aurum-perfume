@@ -6,4 +6,11 @@ export function shouldOpenWithFilm(pathname) {
   try { return !sessionStorage.getItem(SEEN); } catch { return false; }
 }
 
+/* Settles once the opening film has what it needs, so nothing else competes with it for the connection. */
+let settle;
+let loaded = Promise.resolve();
+export const expectFilm = () => { loaded = new Promise(r => { settle = r; }); };
+export const filmLoaded = () => loaded;
+export const filmSettled = () => settle?.();
+
 export function markFilmSeen() { try { sessionStorage.setItem(SEEN, '1'); } catch { /* it will simply play again */ } }

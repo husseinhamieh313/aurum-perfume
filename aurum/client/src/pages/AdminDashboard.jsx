@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../api';
 import Icon from '../components/Icon';
+import { readPhoto } from '../lib/photo';
+import { parseImages } from '../lib/product';
 import '../styles/admin.css';
 
 const gold = 'var(--gold)';
@@ -330,7 +332,7 @@ function ProductForm({ product, brands, onDone, toast }) {
     price_tester: product?.price_tester || 0,
     price_50: product?.price_50 || 0,
     price_100: product?.price_100 || 0,
-    images: Array.isArray(product?.images) ? product.images : (typeof product?.images === 'string' ? JSON.parse(product?.images || '[]') : []),
+    images: parseImages(product?.images),
     scent_profile: product?.scent_profile || { ...DEFAULT_PROFILE },
   });
   const [newImgUrl, setNewImgUrl] = useState('');
@@ -356,12 +358,7 @@ function ProductForm({ product, brands, onDone, toast }) {
 
   const handleGalleryUpload = e => {
     const files = Array.from(e.target.files);
-    const readers = files.map(file => new Promise(res => {
-      const r = new FileReader();
-      r.onload = ev => res(ev.target.result);
-      r.readAsDataURL(file);
-    }));
-    Promise.all(readers).then(results => {
+    Promise.all(files.map(readPhoto)).then(results => {
       setForm(f => ({ ...f, images: [...f.images, ...results].slice(0, 5) }));
     });
     e.target.value = '';

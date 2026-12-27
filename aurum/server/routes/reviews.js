@@ -36,7 +36,7 @@ router.use(async (req, res, next) => {
 router.get('/product/:productId', async (req, res) => {
   try {
     const [rows] = await db.query(
-      'SELECT * FROM reviews WHERE product_id = ? AND is_approved = 1 ORDER BY created DESC',
+      'SELECT id, product_id, name, rating, title, body, created FROM reviews WHERE product_id = ? AND is_approved = 1 ORDER BY created DESC',
       [req.params.productId]
     );
     const count = rows.length;

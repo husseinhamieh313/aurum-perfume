@@ -1,22 +1,34 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
 import { BagLine } from '../components/Bag';
 import Field from '../components/Field';
 import Icon from '../components/Icon';
 import { useAuth } from '../context/AuthContext';
+import { useStore } from '../context/StoreContext';
 import { money } from '../lib/product';
 
 const COUNTRIES = ['Lebanon', 'UAE', 'Saudi Arabia', 'Jordan', 'Egypt', 'Kuwait', 'Qatar', 'Bahrain', 'Oman', 'Other'];
+/* Card and Wish have no payment provider connected, so they can be announced but never chosen.
+   The admin's Payments switches decide what is listed. */
 const METHODS = [
-  { key: 'cod', label: 'Cash on delivery', sub: 'Pay when your order arrives', enabled: true },
-  { key: 'card', label: 'Credit or debit card', sub: 'Coming soon', enabled: false },
-  { key: 'wish', label: 'Wish Pay', sub: 'Coming soon', enabled: false },
+  { key: 'cod', label: 'Cash on delivery', sub: 'Pay when your order arrives', works: true },
+  { key: 'card', label: 'Credit or debit card' },
+  { key: 'wish', label: 'Wish Pay' },
 ];
+function methodsFrom(settings) {
+  return METHODS.filter(m => settings[`payment_${m.key}_enabled`] !== '0')
+    .map(m => ({ ...m, ready: Boolean(m.works) && settings[`payment_${m.key}_soon`] !== '1' }));
+}
 const FREE_FROM = 100, SHIPPING = 15;
 
 export default function CheckoutPage() {
   const { cart, cartTotal, clearCart, user } = useAuth();
+  const { reload } = useStore();
+  const [settings, setSettings] = useState({});
+  useEffect(() => { api.get('/settings').then(r => setSettings(r.data)).catch(() => {}); }, []);
+  const methods = methodsFrom(settings);
+  const canPay = methods.some(m => m.ready);
   const [form, setForm] = useState({
     fname: user?.name?.split(' ')[0] || '', lname: user?.name?.split(' ').slice(1).join(' ') || '', email: user?.email || '',
     address: '', city: '', zip: '', country: 'Lebanon', payment: 'cod',
@@ -35,11 +47,11 @@ export default function CheckoutPage() {
     setLoading(true); setErr('');
     try {
       const { data } = await api.post('/orders', {
-        customer: `${form.fname} ${form.lname}`, email: form.email, items: cart, total, payment: form.payment,
+        customer: `${form.fname} ${form.lname}`, email: form.email, items: cart.map(({ id, name, sizeKey, sizeLabel, price, qty }) => ({ id, name, sizeKey, sizeLabel, price, qty })), total, payment: form.payment,
         address: `${form.address}, ${form.city}, ${form.zip}, ${form.country}`,
       });
       clearCart(); setOrderId(data.id); window.scrollTo(0, 0);
-    } catch (x) { setErr(x.response?.data?.error || 'The order did not go through. Try again.'); }
+    } catch (x) { if (x.response?.data?.code === 'PRICE_CHANGED') await reload(); setErr(x.response?.data?.error || 'The order did not go through. Try again.'); }
     finally { setLoading(false); }
   };
 
@@ -73,12 +85,13 @@ export default function CheckoutPage() {
         </section>
         <fieldset className="methods">
           <legend>How will you pay?</legend>
-          {METHODS.map(m => (
+          {methods.map(m => (
             <label key={m.key}>
-              <input type="radio" name="payment" checked={form.payment === m.key} disabled={!m.enabled} onChange={() => set('payment')(m.key)} />
-              <span><b>{m.label}</b><small>{m.sub}</small></span><Icon name="check" />
+              <input type="radio" name="payment" checked={m.ready && form.payment === m.key} disabled={!m.ready} onChange={() => set('payment')(m.key)} />
+              <span><b>{m.label}</b><small>{m.ready ? m.sub : 'Coming soon'}</small></span><Icon name="check" />
             </label>
           ))}
+          {!canPay && <p className="note-bad">We are not taking orders online at the moment. Please contact us.</p>}
         </fieldset>
       </div>
       <aside>
@@ -89,7 +102,7 @@ export default function CheckoutPage() {
         {shipping > 0 && <p className="muted">Orders over {money(FREE_FROM)} ship free.</p>}
         <p className="total total-all"><span>Total</span><strong>{money(total)}</strong></p>
         {err && <p className="note-bad" role="alert">{err}</p>}
-        <button type="submit" className="btn btn-gold btn-wide" disabled={loading}>{loading ? 'Placing order…' : `Place order, ${money(total)}`}</button>
+        <button type="submit" className="btn btn-gold btn-wide" disabled={loading || !canPay}>{loading ? 'Placing order…' : `Place order, ${money(total)}`}</button>
       </aside>
     </form>
   );

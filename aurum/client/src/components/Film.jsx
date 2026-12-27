@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from '../context/StoreContext';
-import { markFilmSeen } from '../lib/film';
+import { filmSettled, markFilmSeen } from '../lib/film';
 
 const FILE = `${import.meta.env.BASE_URL}film/aurum-`;
 
@@ -26,11 +26,12 @@ function Player({ onDone }) {
     film.play().catch(leave);
     // A slow connection should reach the shop, not a black screen.
     const slow = setTimeout(() => { if (film.currentTime === 0) leave(); }, 3000);
-    return () => { clearTimeout(slow); delete root.dataset.film; };
+    return () => { clearTimeout(slow); filmSettled(); delete root.dataset.film; };
   }, [leave]);
 
   useEffect(() => {
     if (!leaving) return;
+    filmSettled();
     delete document.documentElement.dataset.film;
     const t = setTimeout(onDone, 900);
     return () => clearTimeout(t);
@@ -38,7 +39,7 @@ function Player({ onDone }) {
 
   return (
     <dialog ref={box} tabIndex={-1} className={`film ${leaving ? 'is-leaving' : ''}`} aria-label="AURUM opening film" onCancel={e => { e.preventDefault(); leave(); }}>
-      <video ref={video} src={src} muted playsInline preload="auto" onEnded={leave} onError={leave} />
+      <video ref={video} src={src} muted playsInline preload="auto" onCanPlayThrough={filmSettled} onEnded={leave} onError={leave} />
       <button type="button" className="btn film-skip" onClick={leave}>Skip to the shop</button>
     </dialog>
   );

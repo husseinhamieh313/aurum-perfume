@@ -10,6 +10,13 @@ module.exports = {
   DB_PASS: '',         // your MySQL password if set
   DB_NAME: 'aurum_db',
 
+  // Only for a hosted database: its port, and 'true' if it asks for SSL
+  // DB_PORT: 3306,
+  // DB_SSL: 'true',
+
+  // The shop's web address once it is online. Browsers are refused from any other address.
+  SHOP_URL: '',        // e.g. 'https://aurum-perfume.vercel.app'
+
   // Server port
   PORT: 5555,
 

@@ -1,6 +1,10 @@
+import { API_URL } from '../api';
+
+/* The server sends its own photos as short addresses, such as /products/7/images/3fa9…; the rest are full links. */
 export function parseImages(raw) {
-  if (Array.isArray(raw)) return raw;
-  try { return JSON.parse(raw || '[]') || []; } catch { return []; }
+  let list = raw;
+  if (!Array.isArray(raw)) { try { list = JSON.parse(raw || '[]') || []; } catch { list = []; } }
+  return list.map(s => (s.startsWith('/products/') ? API_URL + s : s));
 }
 
 export function sizesOf(p) {
