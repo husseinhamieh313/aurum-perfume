@@ -1,4 +1,5 @@
 const router = require('express').Router();
+router.param('id', require('../middleware/ids'));
 const { createHash } = require('crypto');
 const db = require('../db');
 const { adminMiddleware } = require('../middleware/auth');
@@ -60,7 +61,7 @@ router.get('/', async (req, res) => {
     const params = [];
     if (category) { q += ' AND p.category = ?'; params.push(category); }
     if (brand_id) { q += ' AND p.brand_id = ?'; params.push(brand_id); }
-    if (search) { q += ' AND (p.name LIKE ? OR p.description LIKE ? OR p.notes LIKE ?)'; const s = `%${search}%`; params.push(s, s, s); }
+    if (search) { q += ' AND (p.name ILIKE ? OR p.description ILIKE ? OR p.notes ILIKE ?)'; const s = `%${search}%`; params.push(s, s, s); }
     q += ' ORDER BY p.created DESC, p.id';
     const [rows] = await db.query(q, params);
     res.json(rows.map(present));
@@ -82,14 +83,14 @@ router.post('/', adminMiddleware, async (req, res) => {
   try {
     const { brand_id, name, category, price_tester, price_50, price_100, stock, description, notes, images, detail_blocks, scent_profile } = req.body;
     const created = new Date().toISOString().split('T')[0];
-    const [result] = await db.query(
-      'INSERT INTO products (brand_id, name, category, price_tester, price_50, price_100, stock, description, notes, images, detail_blocks, scent_profile, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      [brand_id, name, category || 'men', price_tester || 0, price_50 || 0, price_100 || 0, stock || 0,
+    const [[made]] = await db.query(
+      'INSERT INTO products (brand_id, name, category, price_tester, price_50, price_100, stock, description, notes, images, detail_blocks, scent_profile, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id',
+      [brand_id || null, name, category || 'men', price_tester || 0, price_50 || 0, price_100 || 0, stock || 0,
        description || '', notes || '',
        JSON.stringify(await restoreImages(images)), JSON.stringify(detail_blocks || []),
        JSON.stringify(scent_profile || DEFAULT_PROFILE), created]
     );
-    const [rows] = await db.query('SELECT p.*, b.name as brand_name FROM products p LEFT JOIN brands b ON p.brand_id = b.id WHERE p.id = ?', [result.insertId]);
+    const [rows] = await db.query('SELECT p.*, b.name as brand_name FROM products p LEFT JOIN brands b ON p.brand_id = b.id WHERE p.id = ?', [made.id]);
     res.status(201).json(present(rows[0]));
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
@@ -99,7 +100,7 @@ router.put('/:id', adminMiddleware, async (req, res) => {
     const { brand_id, name, category, price_tester, price_50, price_100, stock, description, notes, images, detail_blocks, scent_profile } = req.body;
     await db.query(
       'UPDATE products SET brand_id=?, name=?, category=?, price_tester=?, price_50=?, price_100=?, stock=?, description=?, notes=?, images=?, detail_blocks=?, scent_profile=? WHERE id=?',
-      [brand_id, name, category, price_tester || 0, price_50 || 0, price_100 || 0, stock || 0,
+      [brand_id || null, name, category, price_tester || 0, price_50 || 0, price_100 || 0, stock || 0,
        description || '', notes || '',
        JSON.stringify(await restoreImages(images)), JSON.stringify(detail_blocks || []),
        JSON.stringify(scent_profile || DEFAULT_PROFILE), req.params.id]

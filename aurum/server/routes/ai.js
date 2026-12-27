@@ -5,9 +5,9 @@ const { adminMiddleware } = require('../middleware/auth');
 
 async function buildStoreContext() {
   try {
-    const [[{ productCount }]] = await db.query('SELECT COUNT(*) as productCount FROM products');
-    const [[{ brandCount }]]   = await db.query('SELECT COUNT(*) as brandCount FROM brands');
-    const [[{ orderCount }]]   = await db.query('SELECT COUNT(*) as orderCount FROM orders');
+    const [[{ productCount }]] = await db.query('SELECT COUNT(*) as "productCount" FROM products');
+    const [[{ brandCount }]]   = await db.query('SELECT COUNT(*) as "brandCount" FROM brands');
+    const [[{ orderCount }]]   = await db.query('SELECT COUNT(*) as "orderCount" FROM orders');
     const [[{ revenue }]]      = await db.query('SELECT COALESCE(SUM(total),0) as revenue FROM orders');
     const [lowStock]    = await db.query('SELECT name, stock FROM products WHERE stock > 0 AND stock <= 10 ORDER BY stock ASC LIMIT 15');
     const [outOfStock]  = await db.query('SELECT name FROM products WHERE stock = 0');

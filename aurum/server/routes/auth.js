@@ -20,16 +20,16 @@ router.post('/register', async (req, res) => {
       if (password.length < 12) return res.status(400).json({ error: 'Use at least 12 characters for the admin password.' });
       role = 'admin';
     }
-    const [existing] = await db.query('SELECT id FROM users WHERE email = ?', [email]);
+    const [existing] = await db.query('SELECT id FROM users WHERE LOWER(email) = LOWER(?)', [email]);
     if (existing.length) return res.status(409).json({ error: 'Email already registered' });
     const hash = await bcrypt.hash(password, 10);
     const joined = new Date().toISOString().split('T')[0];
-    const [result] = await db.query(
-      'INSERT INTO users (name, email, password, role, joined) VALUES (?, ?, ?, ?, ?)',
+    const [[made]] = await db.query(
+      'INSERT INTO users (name, email, password, role, joined) VALUES (?, ?, ?, ?, ?) RETURNING id',
       [name, email, hash, role, joined]
     );
-    const token = jwt.sign({ id: result.insertId, name, email, role }, SECRET, { expiresIn: '7d' });
-    res.json({ token, user: { id: result.insertId, name, email, role } });
+    const token = jwt.sign({ id: made.id, name, email, role }, SECRET, { expiresIn: '7d' });
+    res.json({ token, user: { id: made.id, name, email, role } });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -39,7 +39,7 @@ router.post('/register', async (req, res) => {
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
-    const [rows] = await db.query('SELECT * FROM users WHERE email = ?', [email]);
+    const [rows] = await db.query('SELECT * FROM users WHERE LOWER(email) = LOWER(?)', [email]);
     if (!rows.length) return res.status(401).json({ error: 'Invalid credentials' });
     const user = rows[0];
     // Support plain-text password for demo admin, bcrypt for real users

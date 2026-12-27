@@ -6,7 +6,7 @@ const { spawnSync } = require('child_process');
 async function main() {
   let settings;
   try { settings = require('../settings'); } catch { /* no settings at all */ }
-  if (!settings?.DB_SSL) return console.log('No online database is connected, so there is nothing to load.');
+  if (!settings?.DATABASE_URL) return console.log('No online database is connected, so there is nothing to load.');
 
   const db = require('../db');
   let empty = false, admins = [];
@@ -15,8 +15,8 @@ async function main() {
     empty = !n;
     [admins] = await db.query("SELECT id FROM users WHERE role = 'admin' LIMIT 1");
   } catch (err) {
-    if (!['ER_BAD_DB_ERROR', 'ER_NO_SUCH_TABLE'].includes(err.code)) throw err;
-    empty = true;
+    if (err.code !== '42P01') throw err;
+    empty = true; // the tables are not there yet
   }
   if (empty) {
     console.log('The database is empty. Loading the first perfumes…');

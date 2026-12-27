@@ -4,12 +4,9 @@
 // 3. NEVER commit config.js to GitHub — it's in .gitignore
 
 module.exports = {
-  // Database. Copy these from the "Connect" window of your cluster on tidbcloud.com
-  DB_HOST: '',         // e.g. 'gateway01.us-east-1.prod.aws.tidbcloud.com'
-  DB_PORT: 4000,
-  DB_USER: '',         // e.g. 'abc123.root'
-  DB_PASS: '',
-  DB_NAME: 'aurum_db',
+  // The address of the Postgres database. For the online one, copy DATABASE_URL from
+  // the Vercel project: Settings, then Environment Variables.
+  DATABASE_URL: '',    // e.g. 'postgresql://user:password@host/dbname?sslmode=require'
 
   // The shop's web address once it is online. Browsers are refused from any other address.
   SHOP_URL: '',        // e.g. 'https://aurum-perfume.vercel.app'

@@ -1,5 +1,5 @@
 /* Reads the rows out of a phpMyAdmin or MySQL Workbench export. Only the data is used: the tables themselves come from
-   database/schema.sql, because TiDB cannot run the way phpMyAdmin writes them. */
+   database/schema.sql, because Postgres cannot run the MySQL way of writing them. */
 const ESCAPES = { n: '\n', r: '\r', t: '\t', b: '\b', 0: '\0', Z: '\x1a' };
 
 function readExport(sql) {

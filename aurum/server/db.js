@@ -1,22 +1,31 @@
-const mysql = require('mysql2/promise');
+const { Pool, types } = require('pg');
 const { attachDatabasePool } = require('@vercel/functions');
 const config = require('./settings');
 
-const options = {
-  host: config.DB_HOST,
-  port: Number(config.DB_PORT),
-  user: config.DB_USER,
-  password: config.DB_PASS,
-  database: config.DB_NAME,
-  charset: 'utf8mb4_unicode_ci',
-  dateStrings: ['DATE'], // a day is a day, whatever the server's time zone
-  ...(config.DB_SSL && { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true } }),
+types.setTypeParser(types.builtins.INT8, Number); // COUNT(*)
+types.setTypeParser(types.builtins.DATE, day => day); // a day is a day, whatever the server's time zone
+
+const pool = new Pool({ connectionString: config.DATABASE_URL, max: 5, idleTimeoutMillis: 5000, connectionTimeoutMillis: 20000 });
+pool.on('error', err => console.error('An idle database connection was lost:', err.message)); // unheard, this would stop the server
+attachDatabasePool(pool); // on Vercel, closes idle connections before the function is put to sleep
+
+/* The routes write ? for each value and read back [rows]. Postgres wants $1, $2… */
+const run = client => async (sql, values) => {
+  let n = 0;
+  const { rows } = values ? await client.query(sql.replace(/\?/g, () => `$${++n}`), values) : await client.query(sql);
+  return [rows];
 };
 
-// Idle connections are closed after a few seconds, because TiDB drops them itself after a few minutes.
-const pool = mysql.createPool({ ...options, waitForConnections: true, connectionLimit: 5, maxIdle: 1, idleTimeout: 5000 });
-// On Vercel, keep the function awake just long enough for that. (Given mysql2's own pool, the helper would wait a minute.)
-attachDatabasePool({ on: (event, fn) => pool.pool.on(event, fn), config: { idleTimeout: 5000 } });
-
-module.exports = pool;
-module.exports.options = options;
+module.exports = {
+  query: run(pool),
+  async getConnection() {
+    const client = await pool.connect();
+    return {
+      query: run(client),
+      beginTransaction: () => client.query('BEGIN'),
+      commit: () => client.query('COMMIT'),
+      rollback: () => client.query('ROLLBACK'),
+      release: () => client.release(),
+    };
+  },
+};

@@ -1,5 +1,5 @@
 # AURUM — Luxury Perfume Store
-### React (Vite) + Node.js + TiDB Cloud (MySQL)
+### React (Vite) + Node.js + Postgres (Neon)
 
 ---
 
@@ -27,29 +27,25 @@ aurum/
 
 ---
 
-## 🗄️ Step 1 — Database (TiDB Cloud, free)
+## 🗄️ Step 1 — Database (Neon, free)
 
-**Starting fresh on Windows?** Run `npm install` in `server`, copy `config.example.js` to `config.js`, create the cluster in step 1, then double-click `Connect TiDB.cmd` in this folder. It does the rest.
+The online shop's database is made in Vercel, as described under **Going live**. To use it from your own computer too:
 
-1. Sign in at https://tidbcloud.com (a GitHub or Google account works) and create a **Starter** cluster. For the region pick **AWS, N. Virginia (us-east-1)**, which is next to Vercel's default.
-2. Press **Connect**, then **Generate Password**, and keep that window open.
-3. In `server`, copy `config.example.js` to `config.js` and fill in the host, user and password from that window. `config.js` is never uploaded to GitHub.
-4. In phpMyAdmin, open `aurum_db`, choose **Export**, and save it as SQL.
-5. Bring the data over and choose an admin password:
+1. In `server`, copy `config.example.js` to `config.js`. It is never uploaded to GitHub.
+2. In the Vercel project, open **Settings → Environment Variables**, copy the value of `DATABASE_URL`, and paste it into `config.js`.
+
+This is the live database, so changes made on your computer show in the shop.
+
+**Bringing data from an older MySQL or XAMPP shop:** export it as SQL from phpMyAdmin or MySQL Workbench, then run
 
 ```bash
 cd server
 npm install
-npm run move-data -- "C:\Users\you\Downloads\aurum_db.sql"
+npm run move-data -- "C:\Users\you\Downloads\aurum_db.sql" --replace
 npm run admin
 ```
 
-No old data to bring? Skip the export and start with the first 21 perfumes: `npm run move-data -- database/perfumes.sql`
-
-Do not import the phpMyAdmin file on tidbcloud.com. TiDB cannot run the way phpMyAdmin writes its tables; `move-data` makes them itself.
-Delete the export when you are done, since it holds customer details, and never commit it.
-
-To look at the data, use the SQL editor on tidbcloud.com, MySQL Workbench or DBeaver.
+`--replace` deletes what the online shop holds now, orders and accounts included. The export holds customer details, so delete it afterwards and never commit it.
 
 ---
 
@@ -85,13 +81,12 @@ Sign in there as `admin@aurum.com` with any password to see the admin.
 
 One Vercel project runs both the website and the server. Its **Root Directory** is `aurum/client`, with "Include source files outside of the Root Directory" left on.
 
-1. In Vercel, add the [TiDB Cloud integration](https://vercel.com/marketplace/tidb-cloud) to the project and pick your cluster and the **General** framework. It fills in the database settings by itself.
+1. In the Vercel project, open **Storage**, create a **Neon** database in **Washington, D.C. (iad1)** and connect it to the project. Vercel fills in `DATABASE_URL` by itself.
 2. Redeploy. If the database is empty, the build creates the tables and loads the first 21 perfumes.
-3. If there is no admin yet, the build log ends with a link for making one. It stops working as soon as an admin exists. Keep it private until then.
+3. If there is no admin yet, the build log has a link for making one. It stops working as soon as an admin exists. Keep it private until then.
 
 Remove `VITE_API_URL` if it is there. `https://your-shop/api/health` should answer `ok`.
-
-Without the integration, add `DB_HOST`, `DB_PORT`, `DB_USER` and `DB_PASS` yourself under **Settings → Environment Variables**. Optional: `GROQ_API_KEY` for the admin's AI assistant, and `JWT_SECRET`, which is otherwise derived from the database password.
+Optional settings: `GROQ_API_KEY` for the admin's AI assistant, and `JWT_SECRET`, which is otherwise derived from the database password.
 
 ---
 
@@ -119,5 +114,5 @@ Without the integration, add `DB_HOST`, `DB_PORT`, `DB_USER` and `DB_PASS` yours
 ## 🛠️ Requirements
 
 - Node.js v20.19+
-- A free TiDB Cloud cluster
+- A Postgres database. The free Neon one from Vercel works.
 - npm

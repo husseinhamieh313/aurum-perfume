@@ -1,4 +1,5 @@
 const router = require('express').Router();
+router.param('id', require('../middleware/ids'));
 const db = require('../db');
 const { adminMiddleware } = require('../middleware/auth');
 

@@ -1,12 +1,12 @@
-/* Brings the shop's data from a phpMyAdmin export into the database named in config.js.
+/* Brings the shop's data from a phpMyAdmin export into the database named in config.js, or in DATABASE_URL.
      npm run move-data -- "C:\Users\you\Downloads\aurum_db.sql"
    To start with the shop's first 21 perfumes instead, name database/perfumes.sql as the file.
    Add --replace to empty the new database first and start again. */
 const fs = require('fs');
 const path = require('path');
-const mysql = require('mysql2/promise');
 const bcrypt = require('bcryptjs');
-const { options } = require('../db');
+const pool = require('../db');
+const { DATABASE_URL } = require('../settings');
 const { readExport } = require('./sql-export');
 
 const TABLES = ['brands', 'users', 'products', 'orders', 'messages', 'settings', 'reviews', 'site_reviews']; // brands before products
@@ -47,22 +47,19 @@ async function main() {
   const replace = args.includes('--replace');
   const file = args.find(a => !a.startsWith('--'));
   if (!file) throw new Error('Say which export to read, such as: npm run move-data -- "C:\\Users\\you\\Downloads\\aurum_db.sql"');
-  if (!options.host) throw new Error('config.js has no DB_HOST yet. Copy it from the Connect window on tidbcloud.com.');
+  if (!DATABASE_URL) throw new Error('config.js has no DATABASE_URL yet.');
 
   const found = readExport(fs.readFileSync(path.resolve(process.env.INIT_CWD || '.', file), 'utf8'));
   if (!TABLES.some(t => found[t]?.length)) throw new Error('No shop data was found in that file. Export the aurum_db database from phpMyAdmin as SQL.');
 
-  const { database, ...server } = options;
-  const db = await mysql.createConnection({ ...server, multipleStatements: true });
+  const db = await pool.getConnection();
   try {
-    await db.query('CREATE DATABASE IF NOT EXISTS ??', [database]);
-    await db.query('USE ??', [database]);
     await db.query(fs.readFileSync(path.join(__dirname, '../database/schema.sql'), 'utf8'));
 
     if (!replace) {
       for (const t of TABLES.filter(t => t !== 'settings')) {
-        const [[{ n }]] = await db.query('SELECT COUNT(*) AS n FROM ??', [t]);
-        if (n) throw new Error(`"${database}" already holds data (${n} in ${t}), so nothing was changed. To delete it and start again, add --replace.`);
+        const [[{ n }]] = await db.query(`SELECT COUNT(*) AS n FROM ${t}`);
+        if (n) throw new Error(`The database already holds data (${n} in ${t}), so nothing was changed. To delete it and start again, add --replace.`);
       }
     }
 
@@ -70,11 +67,11 @@ async function main() {
     const brandIds = new Set((found.brands || []).map(b => b.id));
     // All or nothing: if anything fails, the new database is left as it was.
     await db.beginTransaction();
-    for (const t of [...TABLES].reverse()) if (t !== 'settings' || found.settings) await db.query('DELETE FROM ??', [t]);
+    for (const t of [...TABLES].reverse()) if (t !== 'settings' || found.settings) await db.query(`DELETE FROM ${t}`);
     for (const t of TABLES) {
       const rows = found[t] || [];
       if (!rows.length) continue;
-      const [known] = await db.query('SELECT COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?', [database, t]);
+      const [known] = await db.query('SELECT column_name AS c FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = ?', [t]);
       const columns = Object.keys(rows[0]).filter(c => known.some(k => k.c === c));
       const unknown = Object.keys(rows[0]).filter(c => !columns.includes(c));
       if (unknown.length) notes.push(`Not moved from ${t}, because the shop does not use it: ${unknown.join(', ')}.`);
@@ -86,10 +83,13 @@ async function main() {
           size += values.reduce((s, v) => s + (v?.length || 0), 0);
           batch.push(values);
         }
-        await db.query('INSERT INTO ?? (??) VALUES ?', [t, columns, batch]);
+        const row = `(${columns.map(() => '?').join(', ')})`;
+        await db.query(`INSERT INTO ${t} (${columns.join(', ')}) VALUES ${batch.map(() => row).join(', ')}`, batch.flat());
       }
-      const [[{ n }]] = await db.query('SELECT COUNT(*) AS n FROM ??', [t]);
+      const [[{ n }]] = await db.query(`SELECT COUNT(*) AS n FROM ${t}`);
       if (n !== rows.length) throw new Error(`${t}: ${rows.length} rows were read but ${n} arrived.`);
+      // The ids came with the rows, so tell the table where to carry on counting.
+      if (columns.includes('id') && t !== 'orders') await db.query(`SELECT setval(pg_get_serial_sequence('${t}', 'id'), (SELECT MAX(id) FROM ${t}))`);
       console.log(`  ${t}: ${n}`);
     }
     await db.commit();
@@ -99,7 +99,10 @@ async function main() {
     if (notes.shrunk) notes.push(`${notes.shrunk} large photo(s) were made smaller so the site loads quickly.`);
     notes.forEach(n => console.log(n));
     console.log('All the data has been moved. Next, run "npm run admin" to set a strong admin password.');
-  } finally { await db.end().catch(() => {}); }
+  } catch (err) {
+    await db.rollback().catch(() => {});
+    throw err;
+  } finally { db.release(); }
 }
 
 main().then(() => process.exit(0), err => { console.error(`Nothing was moved: ${err.message}`); process.exit(1); });

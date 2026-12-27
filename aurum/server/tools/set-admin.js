@@ -16,7 +16,7 @@ async function main() {
   if (password.length < 12) throw new Error('Use at least 12 characters.');
 
   const hash = await bcrypt.hash(password, 10);
-  const [[user]] = await db.query('SELECT id FROM users WHERE email = ?', [email]);
+  const [[user]] = await db.query('SELECT id FROM users WHERE LOWER(email) = LOWER(?)', [email]);
   if (user) await db.query("UPDATE users SET password = ?, role = 'admin' WHERE id = ?", [hash, user.id]);
   else await db.query("INSERT INTO users (name, email, password, role, joined) VALUES ('Admin', ?, ?, 'admin', CURRENT_DATE)", [email, hash]);
   console.log(`${email} can now sign in at /admin with the new password.`);

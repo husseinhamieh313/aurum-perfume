@@ -16,8 +16,8 @@ router.put('/', adminMiddleware, async (req, res) => {
     const entries = Object.entries(req.body);
     for (const [key, value] of entries) {
       await db.query(
-        'INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?',
-        [key, value, value]
+        'INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value',
+        [key, value]
       );
     }
     res.json({ success: true });

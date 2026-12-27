@@ -36,7 +36,7 @@ router.post('/', async (req, res) => {
     const bought = [];
     let subtotal = 0;
     for (const item of items) {
-      const [rows] = await conn.query('SELECT p.id, p.name, p.stock, p.price_tester, p.price_50, p.price_100, b.name AS brand_name FROM products p LEFT JOIN brands b ON p.brand_id = b.id WHERE p.id = ? FOR UPDATE', [item.id]);
+      const [rows] = await conn.query('SELECT p.id, p.name, p.stock, p.price_tester, p.price_50, p.price_100, b.name AS brand_name FROM products p LEFT JOIN brands b ON p.brand_id = b.id WHERE p.id = ? FOR UPDATE OF p', [item.id]);
       if (!rows.length) { await conn.rollback(); return res.status(404).json({ error: `Product #${item.id} not found` }); }
       const currentStock = rows[0].stock;
       const needed = Number(item.qty ?? 1);
