@@ -84,16 +84,14 @@ Sign in there as `admin@aurum.com` with any password to see the admin.
 ## 🌍 Going live (Vercel)
 
 One Vercel project runs both the website and the server. Its **Root Directory** is `aurum/client`, with "Include source files outside of the Root Directory" left on.
-Under **Settings → Environment Variables**, add:
 
-| Name | Value |
-|------|-------|
-| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME` | the same as in `config.js` |
-| `JWT_SECRET` | a long random string, different from the one on your computer |
-| `GROQ_API_KEY` | optional, for the admin's AI assistant |
+1. In Vercel, add the [TiDB Cloud integration](https://vercel.com/marketplace/tidb-cloud) to the project and pick your cluster and the **General** framework. It fills in the database settings by itself.
+2. Redeploy. If the database is empty, the build creates the tables and loads the first 21 perfumes.
+3. If there is no admin yet, the build log ends with a link for making one. It stops working as soon as an admin exists. Keep it private until then.
 
-Remove `VITE_API_URL` if it is there, then redeploy. `https://your-shop/api/health` should answer `ok`.
-If you connect TiDB through Vercel's marketplace, the `TIDB_*` settings it adds work in place of `DB_*`.
+Remove `VITE_API_URL` if it is there. `https://your-shop/api/health` should answer `ok`.
+
+Without the integration, add `DB_HOST`, `DB_PORT`, `DB_USER` and `DB_PASS` yourself under **Settings → Environment Variables**. Optional: `GROQ_API_KEY` for the admin's AI assistant, and `JWT_SECRET`, which is otherwise derived from the database password.
 
 ---
 

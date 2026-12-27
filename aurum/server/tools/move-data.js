@@ -6,7 +6,6 @@ const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
 const bcrypt = require('bcryptjs');
-const sharp = require('sharp');
 const { options } = require('../db');
 const { readExport } = require('./sql-export');
 
@@ -17,6 +16,7 @@ const PHOTO_LIMIT = 800_000; // the same limit the admin's upload keeps to, in c
 
 async function shrink(photo) {
   if (!PHOTO.test(photo) || photo.length <= PHOTO_LIMIT) return photo;
+  const sharp = require('sharp'); // only on your own computer; Vercel does not install it
   const original = Buffer.from(photo.slice(photo.indexOf(',') + 1), 'base64');
   for (const size of [1600, 1200, 900, 600]) {
     const small = await sharp(original).rotate().resize(size, size, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 86 }).toBuffer();
