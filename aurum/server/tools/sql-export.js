@@ -1,10 +1,15 @@
-/* Reads the rows out of a phpMyAdmin export. Only the data is used: the tables themselves come from
+/* Reads the rows out of a phpMyAdmin or MySQL Workbench export. Only the data is used: the tables themselves come from
    database/schema.sql, because TiDB cannot run the way phpMyAdmin writes them. */
 const ESCAPES = { n: '\n', r: '\r', t: '\t', b: '\b', 0: '\0', Z: '\x1a' };
 
 function readExport(sql) {
   let i = 0;
   const tables = {}; // name -> [{ column: value }]
+  // Workbench leaves the column names out of its INSERT lines, so they are read from the tables it writes above them.
+  const layout = {};
+  for (const [, table, body] of sql.matchAll(/^CREATE TABLE (?:IF NOT EXISTS )?`([^`]+)` \(\r?\n([\s\S]*?)^\)/gm)) {
+    layout[table] = [...body.matchAll(/^\s*`([^`]+)`/gm)].map(m => m[1]);
+  }
 
   const fail = what => { throw new Error(`The export could not be read near line ${sql.slice(0, i).split('\n').length}: ${what}`); };
   const skip = () => {
@@ -33,6 +38,7 @@ function readExport(sql) {
     skip();
     if (sql[i] === "'" || sql[i] === '"') return quoted(sql[i]);
     const w = word();
+    if (/^_(binary|utf8mb[34]|utf8|latin1)$/i.test(w)) return value();
     if (w === undefined) fail('a value is missing.');
     if (/^null$/i.test(w)) return null;
     if (/^0x[0-9a-f]*$/i.test(w)) return Buffer.from(w.slice(2), 'hex').toString('utf8');
@@ -47,10 +53,11 @@ function readExport(sql) {
       if (!w) fail('an INSERT line is not in the expected form.');
       let table = name();
       if (take('.')) table = name();
-      if (!take('(')) fail('the column names are missing. Export from phpMyAdmin with the "Quick" method.');
-      const columns = [];
-      do columns.push(name()); while (take(','));
-      if (!take(')')) fail('the column names are not in the expected form.');
+      let columns = [];
+      if (take('(')) {
+        do columns.push(name()); while (take(','));
+        if (!take(')')) fail('the column names are not in the expected form.');
+      } else columns = layout[table] || fail(`the column names of ${table} are missing. Export the structure together with the data.`);
       skip();
       if (word()?.toLowerCase() !== 'values') fail('VALUES was expected.');
       const rows = (tables[table] ??= []);
