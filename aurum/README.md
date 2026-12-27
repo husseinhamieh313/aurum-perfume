@@ -42,6 +42,8 @@ npm run move-data -- "C:\Users\you\Downloads\aurum_db.sql"
 npm run admin
 ```
 
+No old data to bring? Skip the export and start with the first 21 perfumes: `npm run move-data -- database/perfumes.sql`
+
 Do not import the phpMyAdmin file on tidbcloud.com. TiDB cannot run the way phpMyAdmin writes its tables; `move-data` makes them itself.
 Delete the export when you are done, since it holds customer details, and never commit it.
 

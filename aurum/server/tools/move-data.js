@@ -1,5 +1,6 @@
 /* Brings the shop's data from a phpMyAdmin export into the database named in config.js.
      npm run move-data -- "C:\Users\you\Downloads\aurum_db.sql"
+   To start with the shop's first 21 perfumes instead, name database/perfumes.sql as the file.
    Add --replace to empty the new database first and start again. */
 const fs = require('fs');
 const path = require('path');
@@ -11,6 +12,7 @@ const { readExport } = require('./sql-export');
 
 const TABLES = ['brands', 'users', 'products', 'orders', 'messages', 'settings', 'reviews', 'site_reviews']; // brands before products
 const PHOTO = /^data:image\/[\w.+-]+;base64,/i;
+const OWN_PHOTO = /^images\/[^/\\]+\.jpeg$/; // named in database/perfumes.sql
 const PHOTO_LIMIT = 800_000; // the same limit the admin's upload keeps to, in client/src/lib/photo.js
 
 async function shrink(photo) {
@@ -32,6 +34,7 @@ async function prepare(table, row, brandIds, notes) {
     let images = [];
     try { images = JSON.parse(row.images || '[]') || []; } catch { notes.push(`The photos of "${row.name}" were damaged in the export and were left out.`); }
     row.images = JSON.stringify(await Promise.all(images.map(async p => {
+      if (OWN_PHOTO.test(p)) return shrink('data:image/jpeg;base64,' + fs.readFileSync(path.join(__dirname, '../../..', p), 'base64'));
       const small = await shrink(p);
       if (small !== p) notes.shrunk = (notes.shrunk || 0) + 1;
       return small;
