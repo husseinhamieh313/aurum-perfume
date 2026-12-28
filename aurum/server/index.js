@@ -39,5 +39,9 @@ app.use('/api/ai',           aiRoutes);
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok', name: 'AURUM API' }));
 
-const PORT = config.PORT;
-app.listen(PORT, () => console.log(`🟡 AURUM Server running on http://localhost:${PORT}`));
+// `node index.js` listens on a port. A host such as Vercel loads the app and does the listening itself.
+if (require.main === module) {
+  app.listen(config.PORT, () => console.log(`🟡 AURUM Server running on http://localhost:${config.PORT}`));
+}
+
+module.exports = app;

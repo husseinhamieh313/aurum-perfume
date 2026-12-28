@@ -4,15 +4,9 @@
 // 3. NEVER commit config.js to GitHub — it's in .gitignore
 
 module.exports = {
-  // Database (XAMPP defaults)
-  DB_HOST: 'localhost',
-  DB_USER: 'root',
-  DB_PASS: '',         // your MySQL password if set
-  DB_NAME: 'aurum_db',
-
-  // Only for a hosted database: its port, and 'true' if it asks for SSL
-  // DB_PORT: 3306,
-  // DB_SSL: 'true',
+  // The address of the Postgres database. For the online one, copy DATABASE_URL from
+  // the Vercel project: Settings, then Environment Variables.
+  DATABASE_URL: '',    // e.g. 'postgresql://user:password@host/dbname?sslmode=require'
 
   // The shop's web address once it is online. Browsers are refused from any other address.
   SHOP_URL: '',        // e.g. 'https://aurum-perfume.vercel.app'

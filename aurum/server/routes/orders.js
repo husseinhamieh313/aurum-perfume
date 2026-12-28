@@ -26,8 +26,9 @@ router.get('/track/:id', async (req, res) => {
 
 // POST place order
 router.post('/', async (req, res) => {
-  const conn = await db.getConnection();
+  let conn;
   try {
+    conn = await db.getConnection();
     await conn.beginTransaction();
     const { customer, email, items, total, payment, address } = req.body;
     if (!items || !items.length) { await conn.rollback(); return res.status(400).json({ error: 'Cart is empty' }); }
@@ -35,7 +36,7 @@ router.post('/', async (req, res) => {
     const bought = [];
     let subtotal = 0;
     for (const item of items) {
-      const [rows] = await conn.query('SELECT p.id, p.name, p.stock, p.price_tester, p.price_50, p.price_100, b.name AS brand_name FROM products p LEFT JOIN brands b ON p.brand_id = b.id WHERE p.id = ? FOR UPDATE', [item.id]);
+      const [rows] = await conn.query('SELECT p.id, p.name, p.stock, p.price_tester, p.price_50, p.price_100, b.name AS brand_name FROM products p LEFT JOIN brands b ON p.brand_id = b.id WHERE p.id = ? FOR UPDATE OF p', [item.id]);
       if (!rows.length) { await conn.rollback(); return res.status(404).json({ error: `Product #${item.id} not found` }); }
       const currentStock = rows[0].stock;
       const needed = Number(item.qty ?? 1);
@@ -61,9 +62,9 @@ router.post('/', async (req, res) => {
     await conn.commit();
     res.status(201).json({ id, status: 'Confirmed' });
   } catch (err) {
-    await conn.rollback();
+    await conn?.rollback().catch(() => {}); // the connection itself may be what failed
     res.status(500).json({ error: err.message });
-  } finally { conn.release(); }
+  } finally { conn?.release(); }
 });
 
 // PUT update order status (admin)

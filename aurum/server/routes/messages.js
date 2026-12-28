@@ -1,4 +1,5 @@
 const router = require('express').Router();
+router.param('id', require('../middleware/ids'));
 const db = require('../db');
 const { adminMiddleware } = require('../middleware/auth');
 
@@ -13,11 +14,11 @@ router.post('/', async (req, res) => {
   try {
     const { name, email, subject, message } = req.body;
     const created = new Date().toISOString().split('T')[0];
-    const [result] = await db.query(
-      'INSERT INTO messages (name, email, subject, message, is_read, created) VALUES (?, ?, ?, ?, 0, ?)',
+    const [[made]] = await db.query(
+      'INSERT INTO messages (name, email, subject, message, is_read, created) VALUES (?, ?, ?, ?, 0, ?) RETURNING id',
       [name, email, subject || '', message, created]
     );
-    res.status(201).json({ id: result.insertId });
+    res.status(201).json({ id: made.id });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
