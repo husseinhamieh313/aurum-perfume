@@ -12,12 +12,18 @@ const db = {
   brands: BRANDS.map(b => ({ ...b })),
   products: PRODUCTS.map(({ photo: f, ...p }) => ({ ...p, images: f ? [photo(f)] : [], detail_blocks: [] })),
   users: [{ id: 1, name: 'Admin', email: 'admin@aurum.com', role: 'admin', joined: '2024-01-01' }],
-  orders: [], messages: [], reviews: [], site: [],
+  orders: [], reviews: [],
+  // Hidden from the site: these only fill the admin's pages.
+  site: [{ id: 1, name: 'Sample reviewer', email: 'reviewer@example.com', rating: 5, title: 'Sample review', body: 'A placeholder, so the page can be seen with something on it.', is_approved: 0, created: new Date().toISOString() }],
+  messages: [
+    { id: 1, name: 'Sample customer 6', email: 'sample6@example.com', subject: 'Gift wrapping', message: 'Is it possible to have my order wrapped as a gift? This is a sample message.', is_read: 0, created: today() },
+    { id: 2, name: 'Sample customer 2', email: 'sample2@example.com', subject: 'Delivery to Tripoli', message: 'How long does delivery to Tripoli take? This is a sample message.', is_read: 1, created: today() },
+  ],
   settings: { payment_card_enabled: '1', payment_card_soon: '0', payment_wish_enabled: '1', payment_wish_soon: '0', payment_cod_enabled: '1', payment_cod_soon: '0' },
 };
 let nextId = 100;
 
-[[5, 8, 1, 'Delivered'], [4, 16, 1, 'Delivered'], [3, 11, 2, 'Delivered'], [2, 19, 1, 'Shipped'], [1, 18, 2, 'Processing'], [0, 20, 1, 'Confirmed']].forEach(([ago, pid, qty, status], i) => {
+[[5, 8, 1, 'Delivered'], [4, 16, 1, 'Delivered'], [3, 11, 2, 'Delivered'], [2, 19, 1, 'Shipped'], [1, 18, 2, 'Processing'], [0, 20, 1, 'Confirmed'], [0, 16, 2, 'Confirmed']].forEach(([ago, pid, qty, status], i) => {
   const p = db.products.find(x => x.id === pid);
   db.orders.unshift({
     id: `AUR-1000000${i + 1}`, customer: `Sample customer ${i + 1}`, email: `sample${i + 1}@example.com`, status, payment: 'cod', address: 'Sample address, Beirut, 0000, Lebanon', created: monthsAgo(ago),

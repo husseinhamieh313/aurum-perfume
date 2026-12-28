@@ -8,7 +8,7 @@ async function buildStoreContext() {
     const [[{ productCount }]] = await db.query('SELECT COUNT(*) as "productCount" FROM products');
     const [[{ brandCount }]]   = await db.query('SELECT COUNT(*) as "brandCount" FROM brands');
     const [[{ orderCount }]]   = await db.query('SELECT COUNT(*) as "orderCount" FROM orders');
-    const [[{ revenue }]]      = await db.query('SELECT COALESCE(SUM(total),0) as revenue FROM orders');
+    const [[{ revenue }]]      = await db.query('SELECT COALESCE(SUM(total),0) as revenue FROM orders WHERE status <> \'Cancelled\'');
     const [lowStock]    = await db.query('SELECT name, stock FROM products WHERE stock > 0 AND stock <= 10 ORDER BY stock ASC LIMIT 15');
     const [outOfStock]  = await db.query('SELECT name FROM products WHERE stock = 0');
     const [topProducts] = await db.query('SELECT p.name, b.name as brand_name, p.stock, p.price_50, p.price_100 FROM products p LEFT JOIN brands b ON p.brand_id = b.id ORDER BY p.created DESC LIMIT 10');
