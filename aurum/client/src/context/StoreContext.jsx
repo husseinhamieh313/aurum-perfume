@@ -29,9 +29,9 @@ export function StoreProvider({ children }) {
     try {
       const [p, b] = await Promise.all([api.get('/products'), api.get('/brands')]);
       const list = p.data.map(x => ({ ...x, images: parseImages(x.images) }));
+      await filmLoaded();
       setProducts(list); syncCart(list); setBrands(b.data); setStatus('ready');
       const withPhoto = list.filter(x => x.images[0]);
-      await filmLoaded();
       const read = await readRooms(withPhoto.map(x => x.images[0]));
       setRooms(Object.fromEntries(withPhoto.map((x, i) => [x.id, read[i]])));
     } catch { setStatus('failed'); }
