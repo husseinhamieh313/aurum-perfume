@@ -1,6 +1,6 @@
 const express = require('express');
 const cors = require('cors');
-const config = require('./config');
+const config = require('./settings');
 
 const authRoutes      = require('./routes/auth');
 const brandRoutes     = require('./routes/brands');
@@ -15,14 +15,12 @@ const aiRoutes        = require('./routes/ai');
 
 const app = express();
 
+// The shop's own web addresses, comma separated, such as https://aurum-perfume.vercel.app
+const shops = String(config.SHOP_URL).split(',').map(u => u.trim().replace(/\/$/, '')).filter(Boolean);
+const local = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+
 app.use(cors({
-  origin: (origin, cb) => {
-    if (!origin || origin.startsWith('http://localhost') || origin.startsWith('http://127.0.0.1')) {
-      cb(null, true);
-    } else {
-      cb(new Error('Not allowed by CORS'));
-    }
-  },
+  origin: (origin, cb) => cb(null, !origin || local.test(origin) || shops.includes(origin)),
   credentials: true
 }));
 app.use(express.json({ limit: '20mb' }));
@@ -41,5 +39,9 @@ app.use('/api/ai',           aiRoutes);
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok', name: 'AURUM API' }));
 
-const PORT = config.PORT;
-app.listen(PORT, () => console.log(`🟡 AURUM Server running on http://localhost:${PORT}`));
+// `node index.js` listens on a port. A host such as Vercel loads the app and does the listening itself.
+if (require.main === module) {
+  app.listen(config.PORT, () => console.log(`🟡 AURUM Server running on http://localhost:${config.PORT}`));
+}
+
+module.exports = app;

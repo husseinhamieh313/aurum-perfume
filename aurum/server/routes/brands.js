@@ -1,10 +1,11 @@
 const router = require('express').Router();
+router.param('id', require('../middleware/ids'));
 const db = require('../db');
 const { adminMiddleware } = require('../middleware/auth');
 
 router.get('/', async (req, res) => {
   try {
-    const [brands] = await db.query('SELECT * FROM brands ORDER BY name');
+    const [brands] = await db.query('SELECT * FROM brands ORDER BY LOWER(name)');
     // Add product count to each brand
     const [counts] = await db.query('SELECT brand_id, COUNT(*) as count FROM products GROUP BY brand_id');
     const countMap = {};
@@ -28,11 +29,11 @@ router.get('/:id', async (req, res) => {
 router.post('/', adminMiddleware, async (req, res) => {
   try {
     const { name, country, founded, logo, website, description } = req.body;
-    const [result] = await db.query(
-      'INSERT INTO brands (name, country, founded, logo, website, description) VALUES (?, ?, ?, ?, ?, ?)',
+    const [[made]] = await db.query(
+      'INSERT INTO brands (name, country, founded, logo, website, description) VALUES (?, ?, ?, ?, ?, ?) RETURNING id',
       [name, country || '', founded || '', logo || '', website || '', description || '']
     );
-    const [rows] = await db.query('SELECT * FROM brands WHERE id = ?', [result.insertId]);
+    const [rows] = await db.query('SELECT * FROM brands WHERE id = ?', [made.id]);
     res.status(201).json(rows[0]);
   } catch (err) {
     res.status(500).json({ error: err.message });

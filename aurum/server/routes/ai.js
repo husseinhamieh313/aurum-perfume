@@ -1,13 +1,13 @@
 const router = require('express').Router();
 const db = require('../db');
-const config = require('../config');
+const config = require('../settings');
 const { adminMiddleware } = require('../middleware/auth');
 
 async function buildStoreContext() {
   try {
-    const [[{ productCount }]] = await db.query('SELECT COUNT(*) as productCount FROM products');
-    const [[{ brandCount }]]   = await db.query('SELECT COUNT(*) as brandCount FROM brands');
-    const [[{ orderCount }]]   = await db.query('SELECT COUNT(*) as orderCount FROM orders');
+    const [[{ productCount }]] = await db.query('SELECT COUNT(*) as "productCount" FROM products');
+    const [[{ brandCount }]]   = await db.query('SELECT COUNT(*) as "brandCount" FROM brands');
+    const [[{ orderCount }]]   = await db.query('SELECT COUNT(*) as "orderCount" FROM orders');
     const [[{ revenue }]]      = await db.query('SELECT COALESCE(SUM(total),0) as revenue FROM orders');
     const [lowStock]    = await db.query('SELECT name, stock FROM products WHERE stock > 0 AND stock <= 10 ORDER BY stock ASC LIMIT 15');
     const [outOfStock]  = await db.query('SELECT name FROM products WHERE stock = 0');
@@ -34,7 +34,7 @@ router.post('/ask', adminMiddleware, async (req, res) => {
     const apiKey = config.GROQ_API_KEY;
     if (!apiKey) {
       return res.status(503).json({
-        error: 'AI assistant not configured. Open server/config.js and set GROQ_API_KEY. Get a free key at https://console.groq.com'
+        error: 'AI assistant not configured. Set GROQ_API_KEY in server/config.js, or in the environment variables on Vercel. Get a free key at https://console.groq.com'
       });
     }
 

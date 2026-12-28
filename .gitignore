@@ -1,6 +1,7 @@
 node_modules/
 .env
 dist/
+dist-demo/
 build/
-REA
+.hallmark/
 aurum/server/config.js
