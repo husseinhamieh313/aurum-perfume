@@ -59,7 +59,7 @@ export default function CheckoutPage() {
     <div className="page wrap done">
       <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" pathLength="1" /><path d="M38 62l15 15 30-33" pathLength="1" /></svg>
       <h1>Thank you, {form.fname}</h1>
-      <p className="lead">Your order number is <strong>{orderId}</strong>. We’ll write to {form.email} shortly.</p>
+      <p className="lead">Your order number is <strong>{orderId}</strong>. Keep it: you can follow your order with it on the Track order page.</p>
       <div className="row"><Link to={`/track?id=${orderId}`} className="btn btn-gold">Track this order</Link><Link to="/shop" className="btn">Keep shopping</Link></div>
     </div>
   );
