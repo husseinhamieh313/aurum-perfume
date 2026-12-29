@@ -2,7 +2,7 @@
    node render.cjs <name.bin> <out dir> <width> <height> <from> <to> [step] [fps]   (needs `playwright`) */
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
-const [, , nameFile, out, W, H, from, to, step = 1, fps = 30] = process.argv;
+const [, , nameFile, out, W, H, from, to, step = 1, fps = 60] = process.argv;
 
 (async () => {
   fs.mkdirSync(out, { recursive: true });

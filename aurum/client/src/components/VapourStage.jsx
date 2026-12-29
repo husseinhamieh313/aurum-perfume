@@ -2,28 +2,37 @@ import React, { useEffect, useRef, useState } from 'react';
 import { prefersStill } from '../lib/motion';
 
 /* A photograph that dissolves into coloured smoke and condenses into the next one.
-   Plain WebGL, one full-screen triangle. Without WebGL the photograph simply shows. */
+   Plain WebGL. The smoke's shape is the costly part and it is soft, so it is worked out at a third of the size
+   and the picture is composed from that at full size. Without WebGL the photograph simply shows. */
 
 const VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
-const FRAG = `
+const SMOKE = `
 precision highp float;
-uniform vec2 uRes,uSA,uSB,uPtr;
-uniform float uTime,uP,uPtrI,uWide,uOnA,uOnB;
-uniform vec3 uDA,uGA,uDB,uGB;
-uniform sampler2D uA,uB;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*noise(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s/.94;}
+vec3 smokeAt(vec2 uv,float asp,float t){
+  vec2 q=uv*vec2(asp,1.)*1.7;
+  vec2 w=vec2(fbm(q+vec2(0.,-t*2.)),fbm(q+vec2(5.2,1.3-t*1.6)));
+  return vec3(w,fbm(q*1.1+2.4*w+vec2(t,-t*3.)));}`;
+const FIELD = `${SMOKE}
+uniform vec2 uRes;uniform float uTime;
+void main(){gl_FragColor=vec4(smokeAt(gl_FragCoord.xy/uRes,uRes.x/uRes.y,uTime*.045),1.);}`;
+/* With `split` the smoke comes from the small picture; without it (no half-float targets) it is worked out here. */
+const frag = split => `${SMOKE}
+uniform vec2 uRes,uSA,uSB,uPtr;
+uniform float uTime,uP,uPtrI,uWide,uOnA,uOnB;
+uniform vec3 uDA,uGA,uDB,uGB;
+uniform sampler2D uA,uB,uF;
 vec3 photo(sampler2D t,vec2 size,vec2 l,float ratio){
   float img=size.x/size.y;
   if(ratio>img)l.y=(l.y-.5)*img/ratio+.53;else l.x=(l.x-.5)*ratio/img+.5;
   return texture2D(t,clamp(l,0.,1.)).rgb;}
 void main(){
-  vec2 uv=gl_FragCoord.xy/uRes;float asp=uRes.x/uRes.y;float t=uTime*.045;
-  vec2 q=uv*vec2(asp,1.)*1.7;
-  vec2 w=vec2(fbm(q+vec2(0.,-t*2.)),fbm(q+vec2(5.2,1.3-t*1.6)));
-  float s=fbm(q*1.1+2.4*w+vec2(t,-t*3.));
+  vec2 uv=gl_FragCoord.xy/uRes;float asp=uRes.x/uRes.y;
+  vec3 f=${split ? 'texture2D(uF,uv).xyz' : 'smokeAt(uv,asp,uTime*.045)'};
+  vec2 w=f.xy;float s=f.z;
   float vein=pow(1.-abs(2.*s-1.),7.);
   vec2 d=(uv-uPtr)*vec2(asp,1.);
   float near=exp(-dot(d,d)*14.)*uPtrI;
@@ -47,6 +56,25 @@ void main(){
   gl_FragColor=vec4(c,1.);
 }`;
 
+/* A small half-float picture to draw the smoke into, or null where the device has none. */
+function smokeTarget(gl) {
+  const half = gl.getExtension('OES_texture_half_float');
+  if (!half || !gl.getExtension('OES_texture_half_float_linear') || !gl.getExtension('EXT_color_buffer_half_float')) return null;
+  const t = { tex: gl.createTexture(), fb: gl.createFramebuffer(), w: 0, h: 0 };
+  t.size = (w, h) => {
+    t.w = w; t.h = h;
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t.tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, half.HALF_FLOAT_OES, null);
+  };
+  t.size(4, 4);
+  for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.tex, 0);
+  const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return ok ? t : null;
+}
+
 const loadImage = src => new Promise((res, rej) => {
   const i = new Image();
   i.crossOrigin = 'anonymous';
@@ -62,21 +90,27 @@ export default function VapourStage({ slide, className = '' }) {
     const canvas = canvasRef.current;
     const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' });
     if (!gl) return;
-    const prog = gl.createProgram();
-    for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) {
-      const sh = gl.createShader(type);
-      gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh);
-    }
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-    gl.useProgram(prog);
+    const program = src => {
+      const p = gl.createProgram();
+      for (const [type, code] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, src]]) {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, code); gl.compileShader(sh); gl.attachShader(p, sh);
+      }
+      gl.bindAttribLocation(p, 0, 'p');
+      gl.linkProgram(p);
+      const at = {};
+      return { p, u: new Proxy(at, { get: (o, k) => (k in o ? o[k] : (o[k] = gl.getUniformLocation(p, k))) }) };
+    };
+    const field = smokeTarget(gl);
+    const main = program(frag(Boolean(field))), smoke = field && program(FIELD);
+    if (!gl.getProgramParameter(main.p, gl.LINK_STATUS)) return;
+    const u = main.u;
+    gl.useProgram(main.p);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, 'p');
-    gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const u = new Proxy({}, { get: (o, k) => (k in o ? o[k] : (o[k] = gl.getUniformLocation(prog, k))) });
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    gl.uniform1i(u.uA, 0); gl.uniform1i(u.uB, 1);
+    gl.uniform1i(u.uA, 0); gl.uniform1i(u.uB, 1); gl.uniform1i(u.uF, 2);
 
     const texture = img => {
       const tex = gl.createTexture();
@@ -97,13 +131,13 @@ export default function VapourStage({ slide, className = '' }) {
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * st.scale;
       const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; field?.size(Math.ceil(w / 3), Math.ceil(h / 3)); }
     };
     const draw = now => {
       const dt = Math.min(0.05, (now - st.last) / 1000); st.last = now; st.clock += dt;
       // Smoke is soft, so a device that cannot keep up gets fewer pixels rather than fewer frames.
-      st.slow = Math.max(0, st.slow + (dt > 0.036 ? 1 : -1));
-      if (st.slow > 30 && st.scale > 0.6) { st.scale *= 0.75; st.slow = 0; }
+      st.slow = Math.max(0, st.slow + (dt > 0.036 ? 1 : -2));
+      if (st.slow > 12 && st.scale > 0.6) { st.scale *= 0.75; st.slow = 0; }
       let p = st.busy ? Math.min(1, (now - st.start) / 2100) : 1;
       if (prefersStill()) p = 1;
       if (st.busy && p >= 1) { st.busy = false; if (st.next) { const n = st.next; st.next = null; begin(n); p = 0; } }
@@ -111,6 +145,14 @@ export default function VapourStage({ slide, className = '' }) {
       for (const k of [0, 1]) st.ptr[k] += (st.want[k] - st.ptr[k]) * 0.07;
       st.force += (st.forceWant - st.force) * 0.05;
       size();
+      if (field) {
+        gl.useProgram(smoke.p); gl.bindFramebuffer(gl.FRAMEBUFFER, field.fb); gl.viewport(0, 0, field.w, field.h);
+        gl.uniform2f(smoke.u.uRes, field.w, field.h); gl.uniform1f(smoke.u.uTime, 20 + st.clock);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(main.p);
+        gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, field.tex);
+      }
+      gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(u.uRes, canvas.width, canvas.height);
       gl.uniform1f(u.uWide, canvas.clientWidth >= 860 ? 1 : 0);
       gl.uniform1f(u.uTime, 20 + st.clock); gl.uniform1f(u.uP, eased);
