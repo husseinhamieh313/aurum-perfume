@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import api from '../api';
 import Field from '../components/Field';
+import { notifyOwner } from '../lib/notify';
 import { EMAIL, PHONE, phoneLink } from '../lib/shop';
 
 const BLANK = { name: '', email: '', subject: '', message: '' };
@@ -13,7 +14,7 @@ export default function ContactPage() {
     e.preventDefault();
     if (!form.name || !form.email || !form.message) { setState('Add your name, email and message first.'); return; }
     setState('sending');
-    try { await api.post('/messages', form); setForm(BLANK); setState('sent'); }
+    try { await api.post('/messages', form); notifyOwner(form); setForm(BLANK); setState('sent'); }
     catch { setState(`Your message was not sent. Try again, or write to ${EMAIL}.`); }
   };
   return (
