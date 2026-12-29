@@ -3,7 +3,7 @@ import { useStore } from '../context/StoreContext';
 import { filmSettled, heroReady, markFilmSeen, takeFilm } from '../lib/film';
 
 /* Seconds from the start of the visit that people may wait for the film before the shop opens without it. */
-const PATIENCE = 8;
+const PATIENCE = 9;
 
 export default function Film() {
   const { filmOpen, setFilmOpen, raiseCurtain } = useStore();
@@ -33,8 +33,8 @@ function Player({ raiseCurtain, onDone }) {
     root.dataset.film = 'on';
     if (!dialog.open) dialog.showModal();
     dialog.focus();
-    // The browser's own `canplaythrough` comes far too early, so measure. Start once the rest will arrive well before
-    // it is needed, and let the shop's photos load only when the whole film is here.
+    // The browser's own `canplaythrough` comes far too early, and slow connections change speed from one second to the next.
+    // So wait for the whole film, unless the rest is only a moment away. The shop's photos load after it.
     const began = film.began ||= performance.now();
     let started = false;
     const start = () => {
@@ -47,7 +47,7 @@ function Player({ raiseCurtain, onDone }) {
       const here = buffered.length ? buffered.end(buffered.length - 1) : 0;
       const waited = (performance.now() - began) / 1000;
       if (duration && here >= duration - 0.1) { start(); filmSettled(); clearInterval(watch); }
-      else if (here > 1 && ((duration - here) * waited) / here < duration * 0.6) start();
+      else if (here > 1 && ((duration - here) * waited) / here < duration * 0.12) start();
       // A very slow connection should reach the shop, not wait for a film.
       else if (!started && waited > PATIENCE) leave();
     };
