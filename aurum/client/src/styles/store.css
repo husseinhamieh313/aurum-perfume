@@ -365,6 +365,7 @@ a:hover > .bottle.is-standing img { transform: scale(1.05); } a:hover > .bottle.
 .foot-mark { font-family: var(--font-display); font-size: min(27vw, 30rem); line-height: 0.95; letter-spacing: -0.01em; text-align: center; margin-top: var(--space-xl); color: transparent; background-image: url('/background-aurum.jpeg'), linear-gradient(var(--color-gold), var(--color-gold)); background-position: 50% 60%; background-size: 130%; background-blend-mode: color-dodge, normal; background-clip: text; -webkit-background-clip: text; user-select: none; }
 @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) { .foot-mark { animation: gild linear both; animation-timeline: view(); } @keyframes gild { from { background-position: 30% 20%; } to { background-position: 60% 75%; } } } }
 .foot-legal { max-width: var(--page); margin: var(--space-md) auto 0; font-size: var(--text-s); color: var(--color-muted); }
+.foot-made { color: inherit; } .foot-made + .foot-legal { margin-top: var(--space-xs); }
 
 /* The opening film */
 .film { width: 100%; height: 100dvh; background: black; transition: opacity 900ms var(--ease-in-out); }
@@ -407,7 +408,7 @@ a:hover > .bottle.is-standing img { transform: scale(1.05); } a:hover > .bottle.
   .tier ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.9rem; } .tier ul li { font-size: 1.6rem; line-height: 1.15; }
   .scent.is-solo { grid-template-columns: minmax(0, 1fr); }
   .checkout aside { position: static; margin-top: var(--space-xl); }
-  .foot-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .foot-line { grid-column: 1 / -1; }
+  .foot-cols { grid-template-columns: minmax(6.5rem, 1fr) auto; column-gap: var(--space-md); } .foot address a { overflow-wrap: anywhere; } .foot-line { grid-column: 1 / -1; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl) var(--space-md); }
   .card-link { grid-template-columns: minmax(0, 1fr); } .card-price { grid-area: auto; }
 }

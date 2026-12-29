@@ -106,7 +106,7 @@ Optional settings: `GROQ_API_KEY` for the admin's AI assistant, and `JWT_SECRET`
 | 💳 Checkout       | Full checkout → saved to DB as order        |
 | 🔐 Auth           | JWT login/register, admin-protected routes  |
 | 📊 Admin          | Dashboard, products, scent profiles, brands, orders, users |
-| ✉️ Messages       | Contact form → admin inbox with read/delete |
+| ✉️ Messages       | Contact form → admin inbox with read/delete, and an email to the owner once `MAIL_KEY` is set in `client/src/lib/shop.js` |
 | 💳 Payments       | Accept, announce or hide each payment method |
 
 ---

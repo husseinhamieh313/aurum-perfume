@@ -6,7 +6,7 @@ import { HOUSE_ROOM, wearRoom } from '../lib/room';
 import Bag from './Bag';
 import Film from './Film';
 import Icon from './Icon';
-import { EMAIL, PHONE, phoneLink } from '../lib/shop';
+import { EMAIL, GITHUB, PHONE, phoneLink } from '../lib/shop';
 
 const LINKS = [['/shop', 'Collection'], ['/brands', 'Houses'], ['/track', 'Track order'], ['/contact', 'Contact']];
 
@@ -73,6 +73,7 @@ function Footer() {
         </address>
       </div>
       <p className="foot-mark" aria-hidden="true">AURUM</p>
+      <p className="foot-legal foot-made">Portfolio project by Hussein. AURUM is not a real shop, and orders are never delivered or charged. <a href={GITHUB} target="_blank" rel="noreferrer">See my work on GitHub</a></p>
       <p className="foot-legal">© {new Date().getFullYear()} AURUM Luxury Perfume.{import.meta.env.VITE_DEMO ? ' Preview with sample data. Orders placed here go nowhere.' : ''}</p>
     </footer>
   );

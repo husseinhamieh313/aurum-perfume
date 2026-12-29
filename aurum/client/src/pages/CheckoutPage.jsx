@@ -101,6 +101,7 @@ export default function CheckoutPage() {
         <p className="total"><span>Shipping</span><span>{shipping ? money(shipping) : 'Free'}</span></p>
         {shipping > 0 && <p className="muted">Orders over {money(FREE_FROM)} ship free.</p>}
         <p className="total total-all"><span>Total</span><strong>{money(total)}</strong></p>
+        <p className="muted">This is a portfolio project. Nothing will be delivered or charged.</p>
         {err && <p className="note-bad" role="alert">{err}</p>}
         <button type="submit" className="btn btn-gold btn-wide" disabled={loading || !canPay}>{loading ? 'Placing order…' : `Place order, ${money(total)}`}</button>
       </aside>
