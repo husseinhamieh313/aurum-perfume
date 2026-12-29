@@ -33,7 +33,7 @@ export default function Products() {
             <li key={p.id}>
               <Link to={`/admin/products/${p.id}`} className="a-product">
                 <Thumb product={p} />
-                <span className="a-two-line"><b>{p.name}</b><small>{p.brand_name || 'No brand'}{!hasProfile(p) && ', scent scores not set'}</small></span>
+                <span className="a-two-line"><b>{p.name}</b><small>{p.brand_name || 'No brand'}{!hasProfile(p) && ', scent profile not set'}</small></span>
                 <span className="a-prices">{sizesOf(p).map(s => <span key={s.key}><small>{s.label}</small>{cash(s.price)}</span>)}</span>
                 <span className={`a-stock ${isOut(p) ? 'a-out' : isLow(p) ? 'a-low' : ''}`}>{isOut(p) ? 'Sold out' : `${p.stock} in stock`}</span>
               </Link>

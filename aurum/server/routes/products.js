@@ -110,6 +110,21 @@ router.put('/:id', adminMiddleware, async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+// Only the scent scores, so that saving them cannot disturb the stock or the photos
+router.patch('/:id/scent', adminMiddleware, async (req, res) => {
+  try {
+    const scores = {};
+    for (const key of Object.keys(DEFAULT_PROFILE)) {
+      const v = req.body?.[key];
+      if (!Number.isInteger(v) || v < 0 || v > 10) return res.status(400).json({ error: 'Each scent score must be a whole number from 0 to 10.' });
+      scores[key] = v;
+    }
+    const [rows] = await db.query('UPDATE products SET scent_profile = ? WHERE id = ? RETURNING id', [JSON.stringify(scores), req.params.id]);
+    if (!rows.length) return res.status(404).json({ error: 'Product not found' });
+    res.json({ success: true });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
 router.delete('/:id', adminMiddleware, async (req, res) => {
   try {
     await db.query('DELETE FROM products WHERE id = ?', [req.params.id]);

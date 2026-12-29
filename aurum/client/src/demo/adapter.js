@@ -43,6 +43,7 @@ const ROUTES = [
   ['get', /^\/products\/(\d+)$/, id => full(find(db.products, id))],
   ['post', /^\/products$/, body => { const p = { ...body, brand_id: Number(body.brand_id), id: nextId++, created: today() }; db.products.push(p); return full(p); }],
   ['put', /^\/products\/(\d+)$/, (id, body) => full(Object.assign(find(db.products, id), body, { brand_id: Number(body.brand_id) }))],
+  ['patch', /^\/products\/(\d+)\/scent$/, (id, body) => { find(db.products, id).scent_profile = body; return { success: true }; }],
   ['delete', /^\/products\/(\d+)$/, id => drop('products', id)],
   ['get', /^\/brands$/, () => [...db.brands].sort((a, b) => a.name.localeCompare(b.name)).map(b => ({ ...b, productCount: db.products.filter(p => p.brand_id === b.id).length }))],
   ['post', /^\/brands$/, body => { const b = { ...body, id: nextId++ }; db.brands.push(b); return b; }],

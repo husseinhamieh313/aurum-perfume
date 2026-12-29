@@ -8,15 +8,10 @@ import { readPhoto } from '../lib/photo';
 import { CATEGORIES, sizesOf } from '../lib/product';
 import { studioOf } from '../lib/studio';
 import { cash, useAdmin } from './shop';
+import ScentScores, { EVEN } from './ScentScores';
 import { PageHead } from './ui';
 
 const MAX = 5;
-const SCORES = [
-  ['How far it carries', [['projection', 'Projection']]],
-  ['Seasons', [['spring', 'Spring'], ['summer', 'Summer'], ['fall', 'Autumn'], ['winter', 'Winter']]],
-  ['Time of day', [['day', 'Day'], ['night', 'Night']]],
-];
-const EVEN = { projection: 5, summer: 5, winter: 5, fall: 5, spring: 5, day: 5, night: 5 };
 
 export default function ProductForm({ product }) {
   const { brands, act, toast } = useAdmin();
@@ -74,19 +69,9 @@ export default function ProductForm({ product }) {
             <p className="muted">Leave a size empty and the shop does not offer it.</p>
           </section>
           <section>
-            <h2>Scent scores</h2>
+            <h2>Scent profile</h2>
             <p className="muted">From 0, not at all, to 10, perfect. The scent finder and the perfume's page use them.</p>
-            {SCORES.map(([title, rows]) => (
-              <fieldset key={title} className="a-scores">
-                <legend>{title}</legend>
-                {rows.map(([k, label]) => (
-                  <label key={k}><span>{label}</span>
-                    <input type="range" min={0} max={10} step={1} value={form.scent_profile[k]} style={{ '--at': `${form.scent_profile[k] * 10}%` }} onChange={e => set('scent_profile')({ ...form.scent_profile, [k]: Number(e.target.value) })} />
-                    <output>{form.scent_profile[k]}</output>
-                  </label>
-                ))}
-              </fieldset>
-            ))}
+            <ScentScores value={form.scent_profile} onChange={set('scent_profile')} />
           </section>
         </div>
         <aside>

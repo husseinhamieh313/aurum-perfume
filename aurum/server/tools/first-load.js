@@ -23,6 +23,8 @@ async function main() {
     const { status } = spawnSync(process.execPath, ['tools/move-data.js', 'database/perfumes.sql'], { cwd: path.join(__dirname, '..'), stdio: 'inherit', env: { ...process.env, INIT_CWD: '' } });
     if (status) return console.warn('The perfumes were not loaded.');
   } else console.log('The database already holds the shop.');
+  // Previews share the shop's database, so only the live site's build changes anything in it.
+  if (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === 'production') await require('./scent-scores')(db);
   if (!admins.length) {
     const site = process.env.VERCEL_ENV === 'production' ? process.env.VERCEL_PROJECT_PRODUCTION_URL : process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL;
     console.log(`There is no admin yet. The owner makes it here: https://${site}/register?setup=${settings.SETUP_CODE}`);

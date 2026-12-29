@@ -10,6 +10,7 @@ import Overview from '../admin/Overview';
 import Orders from '../admin/Orders';
 import Products from '../admin/Products';
 import ProductForm from '../admin/ProductForm';
+import Scents from '../admin/Scents';
 import Brands from '../admin/Brands';
 import Messages from '../admin/Messages';
 import SiteReviews from '../admin/SiteReviews';
@@ -20,10 +21,10 @@ import '../styles/admin.css';
 
 const PAGES = {
   '': ['Overview', 'chart', Overview], orders: ['Orders', 'box', Orders], messages: ['Messages', 'mail', Messages],
-  products: ['Products', 'bottle', Products], brands: ['Brands', 'tag', Brands], reviews: ['Site reviews', 'star', SiteReviews],
+  products: ['Products', 'bottle', Products], scents: ['Scent profiles', 'drop', Scents], brands: ['Brands', 'tag', Brands], reviews: ['Site reviews', 'star', SiteReviews],
   users: ['Users', 'users', Users], payments: ['Payments', 'card', Payments], assistant: ['AI assistant', 'spark', Assistant],
 };
-const GROUPS = [['Every day', ['', 'orders', 'messages']], ['The shop', ['products', 'brands', 'reviews']], ['Behind it', ['users', 'payments', 'assistant']]];
+const GROUPS = [['Every day', ['', 'orders', 'messages']], ['The shop', ['products', 'scents', 'brands', 'reviews']], ['Behind it', ['users', 'payments', 'assistant']]];
 const ON_PHONE = ['', 'orders', 'products', 'messages'];
 
 function NavItem({ page, here, waiting, onGo }) {
