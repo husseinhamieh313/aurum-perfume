@@ -6,6 +6,30 @@
     <title>AURUM, luxury perfume</title>
     <meta name="description" content="Curated fragrances from the world’s most prestigious houses, delivered from Sidon, Lebanon." />
     <meta name="theme-color" content="#1d1508" />
+    <style>
+      html { background: #1d1508; }
+      /* While the opening film arrives: the dark it begins in, and a line of gold. */
+      html.film-wait, html.film-wait body { background: #000; }
+      html.film-wait::after { content: ''; position: fixed; left: calc(50% - 5rem); top: 50%; width: 10rem; height: 2px; background: linear-gradient(90deg, transparent, #e6c068, transparent); animation: film-wait 1.6s ease-in-out infinite alternate; }
+      html.film-wait .film { background: none; }
+      @keyframes film-wait { from { transform: scaleX(0.35); opacity: 0.6; } }
+    </style>
+    <script>
+      /* On a first visit to the home page the film starts downloading here, before the shop's own code arrives.
+         The same conditions as shouldOpenWithFilm in src/lib/film.js, which hands the video on. */
+      (function () {
+        try {
+          if (location.pathname !== '/' || sessionStorage.getItem('aurum_film_seen') || (navigator.connection || {}).saveData
+            || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        } catch (e) { return; }
+        var v = document.createElement('video');
+        v.muted = true; v.playsInline = true; v.preload = 'auto'; v.began = performance.now();
+        v.src = '%BASE_URL%film/aurum-' + (innerWidth < innerHeight ? 'tall' : 'wide')
+          + (v.canPlayType('video/webm; codecs="av01.0.08M.08"') ? '.webm' : '.mp4');
+        window.aurumFilm = v;
+        document.documentElement.classList.add('film-wait');
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

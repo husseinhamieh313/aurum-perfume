@@ -6,6 +6,20 @@ export function shouldOpenWithFilm(pathname) {
   try { return !sessionStorage.getItem(SEEN); } catch { return false; }
 }
 
+/* The film's video element. index.html already started it on a first visit to the home page. */
+export function takeFilm() {
+  const early = window.aurumFilm;
+  window.aurumFilm = null;
+  if (early) return early;
+  const video = document.createElement('video');
+  const shape = window.innerWidth < window.innerHeight ? 'tall' : 'wide';
+  // AV1 is a seventh of the size at the same look. The MP4 is for browsers that cannot play it.
+  const type = video.canPlayType('video/webm; codecs="av01.0.08M.08"') ? 'webm' : 'mp4';
+  video.muted = true; video.playsInline = true; video.preload = 'auto';
+  video.src = `${import.meta.env.BASE_URL}film/aurum-${shape}.${type}`;
+  return video;
+}
+
 /* Settles once the opening film has what it needs, so nothing else competes with it for the connection. */
 let settle;
 let loaded = Promise.resolve();

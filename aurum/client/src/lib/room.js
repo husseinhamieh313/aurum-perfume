@@ -1,6 +1,8 @@
 /* Reads the colour of a bottle's photograph and turns it into a "room":
    a deep ground the page can sit on and a brighter glow for the smoke. */
 
+import KNOWN from './rooms.json';
+
 export const HOUSE_ROOM = { deep: 'oklch(23% 0.055 60)', glow: 'oklch(62% 0.1 75)', deepRgb: [0.184, 0.085, 0.01], glowRgb: [0.6, 0.45, 0.2], hue: 80, luma: 0.2 };
 
 const toLinear = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -39,13 +41,18 @@ try { for (const [src, room] of Object.entries(JSON.parse(localStorage.getItem(K
 /* Reads a list of photographs and remembers exactly those. */
 export async function readRooms(list) {
   const rooms = await Promise.all(list.map(readRoom));
-  const keep = Object.fromEntries(list.map((src, i) => [src, rooms[i]]).filter(([src, room]) => room !== HOUSE_ROOM && !src.startsWith('data:')));
+  const keep = Object.fromEntries(list.map((src, i) => [src, rooms[i]]).filter(([src, room]) => room !== HOUSE_ROOM && !knownRoom(src) && !src.startsWith('data:')));
   try { localStorage.setItem(KEPT, JSON.stringify(keep)); } catch { /* storage is full or off */ }
   return rooms;
 }
 
+/* The first perfumes' colours come with the site, listed by the last part of the photo's address, so the hero does not
+   have to download every photograph before it can choose. Photos added later are read in the browser. */
+export const knownRoom = src => KNOWN[/\/images\/([0-9a-f]{12})$/.exec(src)?.[1]];
+
 export function readRoom(src) {
   if (!src) return Promise.resolve(HOUSE_ROOM);
+  if (knownRoom(src)) return Promise.resolve(knownRoom(src));
   if (!cache.has(src)) cache.set(src, sample(src).catch(() => HOUSE_ROOM));
   return cache.get(src);
 }
