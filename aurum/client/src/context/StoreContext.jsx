@@ -22,6 +22,10 @@ export function StoreProvider({ children }) {
   const { pathname } = useLocation();
   const [filmOpen, setFilmOpen] = useState(() => { const open = shouldOpenWithFilm(pathname); if (open) expectFilm(); return open; });
 
+  // The first film plays alone: the page behind it is only built once the film has ended. A replay covers a page that is already there.
+  const [behindFilm, setBehindFilm] = useState(filmOpen);
+  const raiseCurtain = useCallback(() => setBehindFilm(false), []);
+
   const { syncCart } = useAuth();
 
   const load = useCallback(async () => {
@@ -55,7 +59,7 @@ export function StoreProvider({ children }) {
 
   const value = useMemo(() => ({
     products, brands, status, reload: load, rooms, roomOf, roomsReady: Object.keys(rooms).length > 0,
-    saved, toggleSaved, toast, setToast, notify, bagOpen, setBagOpen, filmOpen, setFilmOpen,
-  }), [products, brands, status, load, rooms, roomOf, saved, toggleSaved, toast, notify, bagOpen, filmOpen]);
+    saved, toggleSaved, toast, setToast, notify, bagOpen, setBagOpen, filmOpen, setFilmOpen, behindFilm, raiseCurtain,
+  }), [products, brands, status, load, rooms, roomOf, saved, toggleSaved, toast, notify, bagOpen, filmOpen, behindFilm, raiseCurtain]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

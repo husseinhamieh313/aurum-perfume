@@ -91,14 +91,17 @@ function Toast() {
 
 export default function StoreLayout() {
   const { pathname } = useLocation();
+  const { behindFilm } = useStore();
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); if (!/^\/($|perfume|login|register)/.test(pathname)) wearRoom(HOUSE_ROOM); }, [pathname]);
   return (
     <div className="store">
-      <a href="#main" className="skip" onClick={e => { e.preventDefault(); document.getElementById('main').focus(); }}>Skip to content</a>
-      <Nav />
-      <main id="main" tabIndex={-1}><Outlet /></main>
-      <Footer />
-      <Bag />
+      {!behindFilm && (<>
+        <a href="#main" className="skip" onClick={e => { e.preventDefault(); document.getElementById('main').focus(); }}>Skip to content</a>
+        <Nav />
+        <main id="main" tabIndex={-1}><Outlet /></main>
+        <Footer />
+        <Bag />
+      </>)}
       <Film />
       <Toast />
     </div>

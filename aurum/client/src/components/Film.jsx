@@ -1,20 +1,30 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from '../context/StoreContext';
-import { filmSettled, markFilmSeen } from '../lib/film';
+import { filmSettled, heroReady, markFilmSeen } from '../lib/film';
 
 const FILE = `${import.meta.env.BASE_URL}film/aurum-`;
 
 export default function Film() {
-  const { filmOpen, setFilmOpen } = useStore();
-  return filmOpen ? <Player onDone={() => setFilmOpen(false)} /> : null;
+  const { filmOpen, setFilmOpen, raiseCurtain } = useStore();
+  return filmOpen ? <Player raiseCurtain={raiseCurtain} onDone={() => setFilmOpen(false)} /> : null;
 }
 
-function Player({ onDone }) {
+function Player({ raiseCurtain, onDone }) {
   const box = useRef(null);
   const video = useRef(null);
   const [leaving, setLeaving] = useState(false);
   const [src] = useState(() => `${FILE}${window.innerWidth < window.innerHeight ? 'tall' : 'wide'}.mp4`);
-  const leave = useCallback(() => setLeaving(true), []);
+  // Building the page and its smoke is heavy, so it happens under the film's last, still picture. Only then does the film fade.
+  const ending = useRef(false);
+  const leave = useCallback(() => {
+    if (ending.current) return;
+    ending.current = true;
+    video.current?.pause();
+    filmSettled();
+    raiseCurtain();
+    Promise.race([heroReady(), new Promise(r => { setTimeout(r, 1500); })])
+      .then(() => requestAnimationFrame(() => requestAnimationFrame(() => setLeaving(true))));
+  }, [raiseCurtain]);
 
   useEffect(() => {
     const root = document.documentElement, dialog = box.current, film = video.current;
@@ -27,7 +37,7 @@ function Player({ onDone }) {
     // it is needed, and let the shop's photos load only when the whole film is here.
     const began = performance.now();
     let started = false;
-    const start = () => { if (!started) { started = true; film.play().catch(leave); } };
+    const start = () => { if (!started && !ending.current) { started = true; film.play().catch(leave); } };
     const watch = setInterval(() => {
       const { buffered, duration } = film;
       const here = buffered.length ? buffered.end(buffered.length - 1) : 0;
@@ -40,12 +50,11 @@ function Player({ onDone }) {
     // Some browsers hold back the rest until the film plays.
     const held = () => { if (film.readyState > 2) start(); };
     film.addEventListener('suspend', held);
-    return () => { clearInterval(watch); film.removeEventListener('suspend', held); filmSettled(); delete root.dataset.film; };
-  }, [leave]);
+    return () => { clearInterval(watch); film.removeEventListener('suspend', held); filmSettled(); raiseCurtain(); delete root.dataset.film; };
+  }, [leave, raiseCurtain]);
 
   useEffect(() => {
     if (!leaving) return;
-    filmSettled();
     delete document.documentElement.dataset.film;
     const t = setTimeout(onDone, 900);
     return () => clearTimeout(t);

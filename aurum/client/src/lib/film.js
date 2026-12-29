@@ -13,4 +13,10 @@ export const expectFilm = () => { loaded = new Promise(r => { settle = r; }); };
 export const filmLoaded = () => loaded;
 export const filmSettled = () => settle?.();
 
+/* Settles once the hero has drawn its first picture, so the film can hand over to a page that is already moving. */
+let drawn;
+let hero = new Promise(r => { drawn = r; });
+export const heroDrawn = () => drawn();
+export const heroReady = () => hero;
+
 export function markFilmSeen() { try { sessionStorage.setItem(SEEN, '1'); } catch { /* it will simply play again */ } }

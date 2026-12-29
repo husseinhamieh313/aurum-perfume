@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { heroDrawn } from '../lib/film';
 import { prefersStill } from '../lib/motion';
 
 /* A photograph that dissolves into coloured smoke and condenses into the next one.
@@ -88,7 +89,7 @@ export default function VapourStage({ slide, className = '' }) {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+    const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
     if (!gl) return;
     const program = src => {
       const p = gl.createProgram();
@@ -164,6 +165,10 @@ export default function VapourStage({ slide, className = '' }) {
       gl.uniform3f(u.uDA, ...(st.from.room || st.to.room).deepRgb); gl.uniform3f(u.uGA, ...(st.from.room || st.to.room).glowRgb);
       gl.uniform3f(u.uDB, ...st.to.room.deepRgb); gl.uniform3f(u.uGB, ...st.to.room.glowRgb);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!st.drawn) {
+        // Reading one pixel back waits for the graphics card, which prepares the shaders at the first draw.
+        st.drawn = true; gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); heroDrawn();
+      }
     };
     const loop = now => { st.raf = 0; if (!st.to.room) return; draw(now); if (st.seen && !document.hidden && !covered() && !prefersStill()) st.raf = requestAnimationFrame(loop); };
     const wake = () => { if (!st.raf) { st.last = performance.now(); st.raf = requestAnimationFrame(loop); } };
@@ -186,7 +191,7 @@ export default function VapourStage({ slide, className = '' }) {
     const io = new IntersectionObserver(([e]) => { st.seen = e.isIntersecting; if (st.seen) wake(); });
     io.observe(canvas);
     const ro = new ResizeObserver(wake); ro.observe(canvas);
-    const film = new MutationObserver(() => { if (!covered()) wake(); });
+    const film = new MutationObserver(() => { if (!covered()) { if (st.busy) st.start = performance.now(); wake(); } });
     film.observe(document.documentElement, { attributeFilter: ['data-film'] });
     const move = e => {
       const b = canvas.getBoundingClientRect();

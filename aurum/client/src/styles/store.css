@@ -374,7 +374,7 @@ a:hover > .bottle.is-standing img { transform: scale(1.05); } a:hover > .bottle.
 .film:focus { outline: none; }
 .film::backdrop { background: none; }
 .film-skip { position: absolute; right: var(--gutter); bottom: var(--space-xl); border-color: var(--color-rule); background: var(--color-shade); }
-:root[data-film] .hero * { animation-play-state: paused; }
+:root[data-film] { transition: none; } :root[data-film] .hero * { animation-play-state: paused; }
 .foot nav button { padding-block: 0.35rem; } .foot nav button:hover { color: var(--color-gold); }
 
 /* Page changes */
