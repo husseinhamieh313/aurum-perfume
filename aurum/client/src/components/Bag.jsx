@@ -7,7 +7,7 @@ import Bottle from './Bottle';
 import Icon from './Icon';
 
 export default function Bag() {
-  const { cart, removeFromCart, updateQty, cartTotal } = useAuth();
+  const { user, cart, removeFromCart, updateQty, cartTotal } = useAuth();
   const { bagOpen, setBagOpen } = useStore();
   const navigate = useNavigate();
   const ref = useRef(null);
@@ -33,7 +33,7 @@ export default function Bag() {
           <ul className="lines">{cart.map(item => <BagLine key={item.key} item={item} onQty={q => updateQty(item.key, q)} onRemove={() => removeFromCart(item.key)} />)}</ul>
           <footer>
             <p className="total"><span>Subtotal</span><strong>{money(cartTotal)}</strong></p>
-            <button type="button" className="btn btn-gold btn-wide" onClick={() => leave('/checkout')}>Go to checkout</button>
+            <button type="button" className="btn btn-gold btn-wide" onClick={() => leave('/checkout')}>{user ? 'Go to checkout' : 'Sign in to check out'}</button>
           </footer>
         </>)}
       </div>
