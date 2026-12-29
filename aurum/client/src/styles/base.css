@@ -4,6 +4,8 @@ html {
   -webkit-text-size-adjust: 100%; accent-color: var(--color-gold);
   transition: --room var(--dur-room) var(--ease-out), --glow var(--dur-room) var(--ease-out);
 }
+/* Past a full-HD screen everything grows with it, so nothing sits small in the middle. */
+@media (min-width: 1921px) { html { font-size: clamp(100%, 0.8333vw, 200%); } }
 body {
   overflow-x: clip; min-height: 100vh; color: var(--color-ink); background: var(--room);
   font: 400 var(--text-body) / 1.6 var(--font-body); font-variation-settings: 'FLAR' 60; font-synthesis: none;
