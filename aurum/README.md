@@ -105,9 +105,9 @@ Optional settings: `GROQ_API_KEY` for the admin's AI assistant, and `JWT_SECRET`
 | 🛒 Cart           | Persistent cart with size selection         |
 | 💳 Checkout       | Full checkout → saved to DB as order        |
 | 🔐 Auth           | JWT login/register, admin-protected routes  |
-| 📊 Admin          | Dashboard, products, brands, orders, users  |
+| 📊 Admin          | Dashboard, products, scent profiles, brands, orders, users |
 | ✉️ Messages       | Contact form → admin inbox with read/delete |
-| 💳 Payments       | Toggle payment methods on/off from admin    |
+| 💳 Payments       | Accept, announce or hide each payment method |
 
 ---
 
