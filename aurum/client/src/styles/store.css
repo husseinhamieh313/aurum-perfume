@@ -408,7 +408,7 @@ a:hover > .bottle.is-standing img { transform: scale(1.05); } a:hover > .bottle.
   .tier ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.9rem; } .tier ul li { font-size: 1.6rem; line-height: 1.15; }
   .scent.is-solo { grid-template-columns: minmax(0, 1fr); }
   .checkout aside { position: static; margin-top: var(--space-xl); }
-  .foot-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .foot-line { grid-column: 1 / -1; }
+  .foot-cols { grid-template-columns: minmax(6.5rem, 1fr) auto; column-gap: var(--space-md); } .foot address a { overflow-wrap: anywhere; } .foot-line { grid-column: 1 / -1; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl) var(--space-md); }
   .card-link { grid-template-columns: minmax(0, 1fr); } .card-price { grid-area: auto; }
 }
