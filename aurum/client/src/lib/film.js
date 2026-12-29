@@ -16,6 +16,7 @@ export function takeFilm() {
   // AV1 is a twelfth of the size at nearly the same look. HEVC is for Apple devices without AV1, and the large H.264 file
   // for browsers with neither. The same choice is made in index.html.
   const type = video.canPlayType('video/webm; codecs="av01.0.08M.08"') ? '.webm' : video.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"') ? '-hevc.mp4' : '.mp4';
+  video.className = 'film-picture'; video.tabIndex = -1; video.setAttribute('aria-hidden', 'true');
   video.muted = true; video.playsInline = true; video.preload = 'auto';
   video.src = `${import.meta.env.BASE_URL}film/aurum-${shape}${type}`;
   return video;

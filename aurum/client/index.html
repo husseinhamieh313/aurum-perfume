@@ -11,12 +11,13 @@
       /* While the opening film arrives: the dark it begins in, and a line of gold. */
       html.film-wait, html.film-wait body { background: #000; }
       html.film-wait::after { content: ''; position: fixed; left: calc(50% - 5rem); top: 50%; width: 10rem; height: 2px; background: linear-gradient(90deg, transparent, #e6c068, transparent); animation: film-wait 1.6s ease-in-out infinite alternate; }
-      html.film-wait .film { background: none; }
+      .film-picture { position: fixed; inset: 0; z-index: 900; width: 100%; height: 100%; object-fit: cover; background: #000; }
+      html.film-wait .film-picture { opacity: 0; }
       @keyframes film-wait { from { transform: scaleX(0.35); opacity: 0.6; } }
     </style>
     <script>
-      /* On a first visit to the home page the film starts downloading here, before the shop's own code arrives.
-         The same conditions as shouldOpenWithFilm in src/lib/film.js, which hands the video on. */
+      /* On a first visit to the home page the film loads and starts here, without waiting for the shop's own code.
+         The same conditions as shouldOpenWithFilm in src/lib/film.js, which hands the video to src/components/Film.jsx. */
       (function () {
         try {
           if (location.pathname !== '/' || sessionStorage.getItem('aurum_film_seen') || (navigator.connection || {}).saveData
@@ -26,8 +27,16 @@
         v.muted = true; v.playsInline = true; v.preload = 'auto'; v.began = performance.now();
         v.src = '%BASE_URL%film/aurum-' + (innerWidth < innerHeight ? 'tall' : 'wide')
           + (v.canPlayType('video/webm; codecs="av01.0.08M.08"') ? '.webm' : v.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"') ? '-hevc.mp4' : '.mp4');
+        v.className = 'film-picture'; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true');
         window.aurumFilm = v;
         document.documentElement.classList.add('film-wait');
+        document.documentElement.appendChild(v);
+        v.addEventListener('playing', function () { document.documentElement.classList.remove('film-wait'); });
+        var watch = setInterval(function () {
+          var b = v.buffered;
+          if (!window.aurumFilm || v.error) clearInterval(watch); // Film.jsx has taken over
+          else if (v.duration && b.length && b.end(b.length - 1) >= v.duration - 0.1) { clearInterval(watch); v.play().catch(function () {}); }
+        }, 60);
       })();
     </script>
   </head>

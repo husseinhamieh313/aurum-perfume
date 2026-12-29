@@ -29,14 +29,16 @@ function Player({ raiseCurtain, onDone }) {
   useEffect(() => {
     const root = document.documentElement, dialog = box.current;
     const film = video.current ||= takeFilm();
-    dialog.prepend(film);
+    // The picture lies under a see-through dialog, because moving a playing video in the page would stop it.
+    if (!film.isConnected) root.append(film);
     root.dataset.film = 'on';
     if (!dialog.open) dialog.showModal();
     dialog.focus();
     // The browser's own `canplaythrough` comes far too early, and slow connections change speed from one second to the next.
     // So wait for the whole film, unless the rest is only a moment away. The shop's photos load after it.
     const began = film.began ||= performance.now();
-    let started = false;
+    let started = !film.paused || film.ended;
+    if (started) markFilmSeen();
     const start = () => {
       if (started || ending.current) return;
       started = true; markFilmSeen();
@@ -59,7 +61,7 @@ function Player({ raiseCurtain, onDone }) {
     film.addEventListener('playing', playing);
     film.addEventListener('ended', leave);
     film.addEventListener('error', leave);
-    if (film.error) leave();
+    if (film.error || film.ended) leave();
     check();
     return () => {
       clearInterval(watch);
@@ -75,6 +77,7 @@ function Player({ raiseCurtain, onDone }) {
     const root = document.documentElement;
     delete root.dataset.film;
     root.classList.remove('film-wait');
+    video.current.classList.add('is-leaving');
     const t = setTimeout(onDone, 900);
     return () => clearTimeout(t);
   }, [leaving, onDone]);
@@ -82,6 +85,7 @@ function Player({ raiseCurtain, onDone }) {
   // Going to another page mid-film.
   useEffect(() => () => {
     if (import.meta.env.DEV && box.current?.isConnected) return; // React's double check in development
+    video.current?.remove();
     filmSettled(); raiseCurtain();
     delete document.documentElement.dataset.film;
     document.documentElement.classList.remove('film-wait');
