@@ -25,7 +25,7 @@
         var v = document.createElement('video');
         v.muted = true; v.playsInline = true; v.preload = 'auto'; v.began = performance.now();
         v.src = '%BASE_URL%film/aurum-' + (innerWidth < innerHeight ? 'tall' : 'wide')
-          + (v.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"') ? '-hevc.mp4' : v.canPlayType('video/webm; codecs="av01.0.08M.08"') ? '.webm' : '.mp4');
+          + (v.canPlayType('video/webm; codecs="av01.0.08M.08"') ? '.webm' : v.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"') ? '-hevc.mp4' : '.mp4');
         window.aurumFilm = v;
         document.documentElement.classList.add('film-wait');
       })();
