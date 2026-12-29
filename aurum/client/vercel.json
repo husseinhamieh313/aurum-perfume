@@ -4,6 +4,9 @@
   "installCommand": "npm ci && npm ci --omit=dev --prefix ../server",
   "buildCommand": "node ../server/tools/first-load.js && npm run build",
   "outputDirectory": "dist",
+  "headers": [
+    { "source": "/(film|bottles)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
+  ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api" },
     { "source": "/(.*)", "destination": "/index.html" }

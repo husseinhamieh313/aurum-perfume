@@ -368,13 +368,13 @@ a:hover > .bottle.is-standing img { transform: scale(1.05); } a:hover > .bottle.
 .foot-made { color: inherit; } .foot-made + .foot-legal { margin-top: var(--space-xs); }
 
 /* The opening film */
-.film { width: 100%; height: 100dvh; background: black; transition: opacity 900ms var(--ease-in-out); }
-.film video { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-in-out); }
-.film.is-leaving { opacity: 0; pointer-events: none; } .film.is-leaving video { transform: scale(1.06); }
+.film { width: 100%; height: 100dvh; background: none; transition: opacity 900ms var(--ease-in-out); }
+.film-picture { transition: opacity 900ms var(--ease-in-out), transform 900ms var(--ease-in-out); } /* placed by index.html */
+.film.is-leaving { opacity: 0; pointer-events: none; } .film-picture.is-leaving { opacity: 0; transform: scale(1.06); }
 .film:focus { outline: none; }
 .film::backdrop { background: none; }
 .film-skip { position: absolute; right: var(--gutter); bottom: var(--space-xl); border-color: var(--color-rule); background: var(--color-shade); }
-:root[data-film] .hero * { animation-play-state: paused; }
+:root[data-film] { transition: none; } :root[data-film] .hero * { animation-play-state: paused; }
 .foot nav button { padding-block: 0.35rem; } .foot nav button:hover { color: var(--color-gold); }
 
 /* Page changes */

@@ -3,8 +3,9 @@ import { useLocation } from 'react-router-dom';
 import api from '../api';
 import { useAuth } from './AuthContext';
 import { expectFilm, filmLoaded, shouldOpenWithFilm } from '../lib/film';
+import { pickLeads } from '../lib/leads';
 import { parseImages } from '../lib/product';
-import { HOUSE_ROOM, readRooms } from '../lib/room';
+import { HOUSE_ROOM, knownRoom, readRooms } from '../lib/room';
 
 const StoreContext = createContext(null);
 export const useStore = () => useContext(StoreContext);
@@ -22,6 +23,10 @@ export function StoreProvider({ children }) {
   const { pathname } = useLocation();
   const [filmOpen, setFilmOpen] = useState(() => { const open = shouldOpenWithFilm(pathname); if (open) expectFilm(); return open; });
 
+  // The first film plays alone: the page behind it is only built once the film has ended. A replay covers a page that is already there.
+  const [behindFilm, setBehindFilm] = useState(filmOpen);
+  const raiseCurtain = useCallback(() => setBehindFilm(false), []);
+
   const { syncCart } = useAuth();
 
   const load = useCallback(async () => {
@@ -32,6 +37,11 @@ export function StoreProvider({ children }) {
       await filmLoaded();
       setProducts(list); syncCart(list); setBrands(b.data); setStatus('ready');
       const withPhoto = list.filter(x => x.images[0]);
+      const ready = Object.fromEntries(withPhoto.filter(x => knownRoom(x.images[0])).map(x => [x.id, knownRoom(x.images[0])]));
+      setRooms(ready);
+      // Fetch the hero's first photograph now, so it is waiting when the film ends.
+      const first = pickLeads(list, ready)[0];
+      if (first) { const img = new Image(); img.crossOrigin = 'anonymous'; img.src = first.images[0]; }
       const read = await readRooms(withPhoto.map(x => x.images[0]));
       setRooms(Object.fromEntries(withPhoto.map((x, i) => [x.id, read[i]])));
     } catch { setStatus('failed'); }
@@ -55,7 +65,7 @@ export function StoreProvider({ children }) {
 
   const value = useMemo(() => ({
     products, brands, status, reload: load, rooms, roomOf, roomsReady: Object.keys(rooms).length > 0,
-    saved, toggleSaved, toast, setToast, notify, bagOpen, setBagOpen, filmOpen, setFilmOpen,
-  }), [products, brands, status, load, rooms, roomOf, saved, toggleSaved, toast, notify, bagOpen, filmOpen]);
+    saved, toggleSaved, toast, setToast, notify, bagOpen, setBagOpen, filmOpen, setFilmOpen, behindFilm, raiseCurtain,
+  }), [products, brands, status, load, rooms, roomOf, saved, toggleSaved, toast, notify, bagOpen, filmOpen, behindFilm, raiseCurtain]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

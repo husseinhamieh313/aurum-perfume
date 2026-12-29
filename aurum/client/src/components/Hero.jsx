@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
+import { pickLeads } from '../lib/leads';
 import { prefersStill, useGo } from '../lib/motion';
 import { money, sizesOf } from '../lib/product';
 import { HOUSE_ROOM, wearRoom } from '../lib/room';
@@ -9,24 +10,15 @@ import VapourStage from './VapourStage';
 
 const HOLD = 7500;
 
-/* Five photographed, in-stock bottles whose colours sit as far apart as possible. */
-function pickLeads(products, rooms) {
-  const pool = products.filter(p => p.stock > 0 && rooms[p.id] && rooms[p.id].luma < 0.62);
-  if (!pool.length) return products.filter(p => rooms[p.id]).slice(0, 5);
-  const gap = (a, b) => { const d = Math.abs(rooms[a.id].hue - rooms[b.id].hue); return Math.min(d, 360 - d); };
-  const picks = [pool.reduce((a, b) => (rooms[a.id].luma <= rooms[b.id].luma ? a : b))];
-  while (picks.length < Math.min(5, pool.length)) {
-    const rest = pool.filter(p => !picks.includes(p));
-    const far = p => Math.min(...picks.map(q => gap(p, q)));
-    picks.push(rest.reduce((a, b) => (far(a) >= far(b) ? a : b)));
-  }
-  return picks;
-}
-
 export default function Hero() {
   const { products, rooms, roomsReady, status } = useStore();
   const go = useGo();
-  const leads = useMemo(() => (roomsReady ? pickLeads(products, rooms) : []), [products, rooms, roomsReady]);
+  // The choice stays put once made, even when colours of newer photos arrive later.
+  const chosen = useRef([]);
+  const leads = useMemo(() => {
+    if (!chosen.current.length && roomsReady) chosen.current = pickLeads(products, rooms).map(p => p.id);
+    return chosen.current.map(id => products.find(p => p.id === id)).filter(Boolean);
+  }, [products, rooms, roomsReady]);
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(() => !prefersStill());
   const [onScreen, setOnScreen] = useState(true);
