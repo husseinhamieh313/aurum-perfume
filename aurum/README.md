@@ -86,7 +86,7 @@ One Vercel project runs both the website and the server. Its **Root Directory** 
 3. If there is no admin yet, the build log has a link for making one. It stops working as soon as an admin exists. Keep it private until then.
 
 Remove `VITE_API_URL` if it is there. `https://your-shop/api/health` should answer `ok`.
-Optional settings: `GROQ_API_KEY` for the admin's AI assistant, and `JWT_SECRET`, which is otherwise derived from the database password.
+Optional settings: `GROQ_API_KEY` for the admin's AI assistant (it uses Groq's `openai/gpt-oss-120b`; if Groq retires that model, change it in `server/routes/ai.js`), and `JWT_SECRET`, which is otherwise derived from the database password.
 
 ---
 
