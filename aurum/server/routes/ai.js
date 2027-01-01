@@ -72,9 +72,12 @@ ${storeContext}`;
         'Authorization': `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
+        model: 'openai/gpt-oss-120b',
         messages,
-        max_tokens: 1024,
+        // This model thinks before it answers, and the thinking counts towards the limit.
+        reasoning_effort: 'low',
+        include_reasoning: false,
+        max_completion_tokens: 2048,
         temperature: 0.7,
       }),
     });
