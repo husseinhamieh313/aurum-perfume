@@ -4,11 +4,17 @@ import { sizesOf } from '../lib/product';
 
 const AuthContext = createContext(null);
 
+/* A sign-in lasts seven days. Once it has run out the server refuses it, so don't show the visitor as signed in. */
+function readUser() {
+  try {
+    const exp = JSON.parse(atob(localStorage.getItem('aurum_token').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp;
+    if (exp * 1000 < Date.now()) return null;
+  } catch { /* no readable end date: the server decides */ }
+  try { return JSON.parse(localStorage.getItem('aurum_user')); } catch { return null; }
+}
+
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    const u = localStorage.getItem('aurum_user');
-    return u ? JSON.parse(u) : null;
-  });
+  const [user, setUser] = useState(readUser);
   const [cart, setCart] = useState(() => {
     // Bags saved before photos were left out can be several megabytes; drop the photos from those too.
     try { return JSON.parse(localStorage.getItem('aurum_cart') || '[]').map(({ images, ...item }) => item); } catch { return []; }

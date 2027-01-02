@@ -354,7 +354,7 @@ a:hover > .bottle.is-standing img { transform: scale(1.05); } a:hover > .bottle.
 .steps .is-done { color: var(--color-ink); } .steps .is-done::before { background: var(--color-gold); border-color: var(--color-gold); animation: fade 400ms calc(var(--i) * 320ms) backwards; }
 .auth { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100svh; }
 .auth-form { align-self: center; width: 100%; max-width: 28rem; margin-inline: auto; padding: calc(var(--nav-h) + var(--space-lg)) var(--gutter) var(--space-2xl); box-sizing: content-box; }
-.auth h1 { font-size: var(--text-l); margin-bottom: var(--space-xl); } .auth-form > .muted { margin-top: var(--space-lg); }
+.auth h1 { font-size: var(--text-l); margin-bottom: var(--space-xl); } .auth-why { margin-bottom: var(--space-lg); } .auth-form > .muted { margin-top: var(--space-lg); }
 .auth-face { position: relative; } .auth-face .bottle { position: absolute; inset: 0; border-radius: 0; background: none; mask-image: linear-gradient(90deg, transparent, black 40%), linear-gradient(black 80%, transparent); mask-composite: intersect; }
 
 /* Footer */

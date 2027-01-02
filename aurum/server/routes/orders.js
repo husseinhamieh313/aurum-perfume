@@ -1,7 +1,7 @@
 const { randomInt } = require('crypto');
 const router = require('express').Router();
 const db = require('../db');
-const { adminMiddleware } = require('../middleware/auth');
+const { authMiddleware, adminMiddleware } = require('../middleware/auth');
 
 // The shop decides the price, never the browser. Keep in step with client/src/lib/product.js.
 const PRICE_OF = { tester: 'price_tester', ml50: 'price_50', ml100: 'price_100' };
@@ -24,8 +24,8 @@ router.get('/track/:id', async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// POST place order
-router.post('/', async (req, res) => {
+// POST place order: only for people with an account
+router.post('/', authMiddleware, async (req, res) => {
   let conn;
   try {
     conn = await db.getConnection();

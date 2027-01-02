@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import api from '../api';
 import { BagLine } from '../components/Bag';
 import Field from '../components/Field';
@@ -22,17 +22,28 @@ function methodsFrom(settings) {
 }
 const FREE_FROM = 100, SHIPPING = 15;
 
+/* What was typed when a sign-in ran out mid-checkout, kept for the same person until they are back. */
+let held = null;
+
+/* Orders belong to an account, so a visitor with something in the bag signs in first and then comes back here. */
 export default function CheckoutPage() {
-  const { cart, cartTotal, clearCart, user } = useAuth();
+  const { cart, user } = useAuth();
+  if (!user && cart.length > 0) return <Navigate to="/login" replace state={{ from: '/checkout', expired: Boolean(held) }} />;
+  return <Checkout />;
+}
+
+function Checkout() {
+  const { cart, cartTotal, clearCart, user, logout } = useAuth();
   const { reload } = useStore();
   const [settings, setSettings] = useState({});
   useEffect(() => { api.get('/settings').then(r => setSettings(r.data)).catch(() => {}); }, []);
   const methods = methodsFrom(settings);
   const canPay = methods.some(m => m.ready);
-  const [form, setForm] = useState({
+  const [form, setForm] = useState(() => (held && held.user === user?.email ? held.form : {
     fname: user?.name?.split(' ')[0] || '', lname: user?.name?.split(' ').slice(1).join(' ') || '', email: user?.email || '',
     address: '', city: '', zip: '', country: 'Lebanon', payment: 'cod',
-  });
+  }));
+  useEffect(() => { held = null; }, []);
   const [loading, setLoading] = useState(false);
   const [orderId, setOrderId] = useState(null);
   const [err, setErr] = useState('');
@@ -51,7 +62,10 @@ export default function CheckoutPage() {
         address: `${form.address}, ${form.city}, ${form.zip}, ${form.country}`,
       });
       clearCart(); setOrderId(data.id); window.scrollTo(0, 0);
-    } catch (x) { if (x.response?.data?.code === 'PRICE_CHANGED') await reload(); setErr(x.response?.data?.error || 'The order did not go through. Try again.'); }
+    } catch (x) {
+      if (x.response?.status === 401) { held = { user: user.email, form }; logout(); return; }
+      if (x.response?.data?.code === 'PRICE_CHANGED') await reload(); setErr(x.response?.data?.error || 'The order did not go through. Try again.');
+    }
     finally { setLoading(false); }
   };
 

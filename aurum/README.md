@@ -103,7 +103,7 @@ Optional settings: `GROQ_API_KEY` for the admin's AI assistant (it uses Groq's `
 |-------------------|---------------------------------------------|
 | 🏪 Store          | Hero, scent finder, perfume pages, houses, contact |
 | 🛒 Cart           | Persistent cart with size selection         |
-| 💳 Checkout       | Full checkout → saved to DB as order        |
+| 💳 Checkout       | Sign in or create an account, then order → saved to DB |
 | 🔐 Auth           | JWT login/register, admin-protected routes  |
 | 📊 Admin          | Dashboard, products, scent profiles, brands, orders, users |
 | ✉️ Messages       | Contact form → admin inbox with read/delete, and an email to the owner once `MAIL_KEY` is set in `client/src/lib/shop.js` |
