@@ -206,3 +206,13 @@
   .a-brands li { grid-template-columns: minmax(0, 1fr) auto; } .a-brands .a-row-actions { grid-column: 1 / -1; margin-left: calc(-1 * var(--space-xs)); }
   .a-head-actions, .a-head-actions .btn { width: 100%; }
 }
+@media (max-width: 380px) {
+  .a-steps { font-size: 0.75rem; } .a-order-body { padding-inline: var(--space-sm); }
+}
+@media (max-width: 820px) and (max-height: 500px) {
+  .a-tabs > * { min-height: 3rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem; } .a-tabs .a-badge { position: static; }
+  .a-save, .a-ask { bottom: calc(3rem + env(safe-area-inset-bottom)); }
+}
+@media (pointer: coarse) {
+  .a-sub a { padding-block: 0.6rem; } .a-photos .a-photo-off::after { content: ''; position: absolute; inset: -0.6rem; }
+}

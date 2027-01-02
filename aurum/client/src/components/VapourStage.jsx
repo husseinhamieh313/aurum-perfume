@@ -57,6 +57,9 @@ void main(){
   gl_FragColor=vec4(c,1.);
 }`;
 
+/* Where the photograph stands on the right instead of on top; store.css switches the hero's layout at the same sizes. */
+const WIDE = window.matchMedia('(min-width: 860px), (max-height: 500px) and (orientation: landscape)');
+
 /* A small half-float picture to draw the smoke into, or null where the device has none. */
 function smokeTarget(gl) {
   const half = gl.getExtension('OES_texture_half_float');
@@ -155,7 +158,7 @@ export default function VapourStage({ slide, className = '' }) {
       }
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(u.uRes, canvas.width, canvas.height);
-      gl.uniform1f(u.uWide, canvas.clientWidth >= 860 ? 1 : 0);
+      gl.uniform1f(u.uWide, WIDE.matches ? 1 : 0);
       gl.uniform1f(u.uTime, 20 + st.clock); gl.uniform1f(u.uP, eased);
       gl.uniform2f(u.uPtr, ...st.ptr); gl.uniform1f(u.uPtrI, st.force);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, st.from.tex);
