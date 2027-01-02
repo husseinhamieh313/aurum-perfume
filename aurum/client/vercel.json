@@ -5,10 +5,12 @@
   "buildCommand": "node ../server/tools/first-load.js && npm run build",
   "outputDirectory": "dist",
   "headers": [
-    { "source": "/(film|bottles)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
+    { "source": "/(film|bottles)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
+    { "source": "/video/(.*)\\.(mp4|webm|woff2|jpg)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
   ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/video", "destination": "/video/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
