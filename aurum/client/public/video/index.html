@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AURUM: watch the 52-second video</title>
+    <meta name="description" content="A short tour of AURUM, a full-stack perfume shop made as a portfolio project by Hussein Hamieh." />
+    <meta name="theme-color" content="#1d1508" />
+    <!-- LinkedIn reads these to draw the card that links here. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AURUM" />
+    <meta property="og:title" content="AURUM: watch the 52-second video" />
+    <meta property="og:description" content="A short tour of AURUM, a full-stack perfume shop made as a portfolio project by Hussein Hamieh." />
+    <meta property="og:url" content="https://aurum-perfume-chi.vercel.app/video" />
+    <meta property="og:image" content="https://aurum-perfume-chi.vercel.app/video/preview.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="627" />
+    <meta property="og:image:alt" content="The AURUM home page with a play button" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      @font-face { font-family: Forum; src: url('/video/forum.woff2') format('woff2'); font-display: swap; }
+      @font-face { font-family: Commissioner; src: url('/video/commissioner.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+      * { box-sizing: border-box; margin: 0; }
+      body { min-height: 100vh; display: grid; place-items: center; padding: clamp(1.25rem, 3vw, 2.5rem); background: #1d1508; color: #f3eee5; font: 1.0625rem/1.5 Commissioner, system-ui, sans-serif; }
+      main { width: min(75rem, 100%, calc((100vh - 13rem) * 16 / 9)); min-width: min(100%, 20rem); }
+      video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 2px; background: #000; }
+      .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; margin-top: 1.5rem; }
+      h1 { font: 400 clamp(2rem, 3.6vw, 2.75rem)/1.1 Forum, Georgia, serif; color: #e6c068; }
+      p { margin-top: 0.25rem; color: #c9c0b2; }
+      .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+      a, button { display: inline-flex; align-items: center; min-height: 3.25rem; padding: 0 1.5rem; border: 1px solid #e6c068; border-radius: 2px; background: #e6c068; color: #2a1c08; font: 600 1rem Commissioner, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+      button { border-color: #f3eee566; background: none; color: #f3eee5; }
+      button[hidden] { display: none; }
+      a:hover { background: #f3d68c; }
+      button:hover { background: #f3eee521; }
+      a:focus-visible, button:focus-visible, video:focus-visible { outline: 2px solid #f3eee5; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <video poster="/video/poster.jpg" controls autoplay muted playsinline preload="metadata" aria-label="A 52-second tour of AURUM, with music and no speech">
+        <source src="/video/aurum.webm" type='video/webm; codecs="av01.0.09M.08, opus"' />
+        <source src="/video/aurum.mp4" type="video/mp4" />
+      </video>
+      <div class="row">
+        <div>
+          <h1>AURUM</h1>
+          <p>A portfolio project by Hussein Hamieh. Orders and customers shown are sample data.</p>
+        </div>
+        <div class="actions">
+          <button id="sound" type="button" hidden>Play with music</button>
+          <a href="/">Visit the shop</a>
+        </div>
+      </div>
+    </main>
+    <script>
+      // Browsers only start a video by themselves when it is muted, so the music waits for a click.
+      const video = document.querySelector('video');
+      const button = document.getElementById('sound');
+      const update = () => { button.hidden = !video.muted && video.volume > 0; };
+      button.addEventListener('click', () => {
+        video.muted = false;
+        if (!video.volume) video.volume = 1;
+        video.currentTime = 0;
+        video.play();
+        video.focus();
+      });
+      video.addEventListener('volumechange', update);
+      update();
+    </script>
+  </body>
+</html>
